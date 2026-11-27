@@ -56,3 +56,14 @@ A deckbuilder testing three turn structures; mode A built in the setup session.
 5. **A start-deck hook (`?deck=a,b,c`) reaches rare moments on turn 1** (the combo, the finisher cinematic), so the check screenshots them on every run, whatever the seed.
 6. **Hide the HUD during cinematics** with one body class (`body.cinematic`), and measure framing from the resting camera pose, not the shaking or cut one.
 7. **A session's transcript can move.** When the working folder changed mid-session, `npm run log-time` read the old transcript and recorded 0 turns. It now finds `<session id>.jsonl` in any project folder when `--session` is given.
+
+## From qte-rails (setup session, 2026-11-27)
+
+An on-rails party fight where timed presses are the only input (ring prompt, perfect / good / miss).
+
+1. **Drive timed presses with real input on the test clock.** Advance the clock to the aimed moment (perfect + offset), then send a real `page.keyboard.press('Space')` (laptop) or `page.touchscreen.tap()` (phone); the page stamps the press with the test clock. The check asserts every press is graded as aimed, then replays the recorded offsets in Node. It proves the input path end to end, not just the sim. A fixed aim list (perfect, good ±100 ms, early miss, no press) covers every grade in one fight.
+2. **Check on-screen length against the sim.** If the sim adds up each turn's time from the same timing numbers the view waits on, the check can compare the fight's on-screen length with the sim's estimate (here within 1%). Then the sim's "fight lasts 30-45 s" target means something.
+3. **Fit the camera to the line-up by maths, not a second camera.** Keep one fixed angle and back off along its line until a half-width fits (`distance = halfWidth / (tan(fov/2) × aspect)`). Phone and laptop share the look; no portrait camera to hand-place.
+4. **Copy materials per figure** when you want per-figure hit glows: KayKit clones share materials, so an emissive flash lights every copy of that model.
+5. **Seeded state as a plain number** (not a closure) lets the view `structuredClone` the battle and run the sim ahead to show a press's damage the instant it lands.
+6. **A scratch script that imports `playwright-core` must sit inside the project folder** (Node resolves packages from the script's folder, not the working directory).
