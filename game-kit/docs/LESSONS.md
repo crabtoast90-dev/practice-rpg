@@ -70,3 +70,12 @@ An on-rails party fight where timed presses are the only input (ring prompt, per
 
 ## Model size check (2026-12-06)
 Measured, then adopted (not skipped): meshopt compression via glTF-Transform shrinks KayKit .glb files 60-65% (five typical models 2.89 MB to 1.10 MB; a whole practice-rpg-sized folder 6.92 MB to 2.62 MB) with under 0.01% of pixels differing in the example's screenshots and every animation still playing. `npm run optimize-assets` does it on a game's own copies; the loader decodes it.
+
+## From royal-squad-dynasty (setup session, 2026-12-06)
+A card-driven dynasty sim (no 3D): yearly milestone and event cards, lineup, auto-battle.
+
+1. **Games drawn in HTML need their own feedback screenshot.** The feedback window grabs the canvas; with a DOM-only screen it is blank. Keep the `#game` canvas behind the UI and, in `beforeCapture`, draw a plain text picture of the screen into it (year, card title, subject, options). Drop three.js and the models when nothing is 3D.
+2. **Spread content modules into the data object** (`content: { ...CONTENT }`): `?tune` and `structuredClone` cannot clone an ES module namespace and fail with DataCloneError.
+3. **Search tuning sets, don't nudge.** A `npm run tune-search` script (random sets over 6-8 named knobs, a few hundred eras each, then the passing ones re-checked on 1000 fresh seeds) found three sets passing 13 targets in about 6 minutes. Fix structure first: two failures here were structural (milestone pile-ups needed adult cards to slide a year; a gene rule the design left open), not numbers.
+4. **Fonts can be bundled offline** with `@fontsource/<font>` (OFL); the check can assert `document.fonts.check()` so a missing font fails.
+5. **A card UI check:** assert no horizontal overflow on phone, every button at least 40px tall, and the card on screen equals the card the same seed gives in Node (title, subject, option labels, an era digest).
