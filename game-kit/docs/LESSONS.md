@@ -67,3 +67,6 @@ An on-rails party fight where timed presses are the only input (ring prompt, per
 4. **Copy materials per figure** when you want per-figure hit glows: KayKit clones share materials, so an emissive flash lights every copy of that model.
 5. **Seeded state as a plain number** (not a closure) lets the view `structuredClone` the battle and run the sim ahead to show a press's damage the instant it lands.
 6. **A scratch script that imports `playwright-core` must sit inside the project folder** (Node resolves packages from the script's folder, not the working directory).
+
+## Model size check (2026-12-06)
+Measured, then adopted (not skipped): meshopt compression via glTF-Transform shrinks KayKit .glb files 60-65% (five typical models 2.89 MB to 1.10 MB; a whole practice-rpg-sized folder 6.92 MB to 2.62 MB) with under 0.01% of pixels differing in the example's screenshots and every animation still playing. `npm run optimize-assets` does it on a game's own copies; the loader decodes it.

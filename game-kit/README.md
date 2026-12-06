@@ -8,6 +8,12 @@ Everything a new practice game needs on day one, distilled from three earlier ga
 - **Looking for a model or animation?** Read `assets/CATALOG.md`.
 - **Planning a game?** Read `docs/LESSONS.md` first.
 
+## What the starter gives every game
+- **Feedback notes:** a small button (works on phones) and the N key pause the game and take a screenshot plus game state, seed, mode, tune, build commit and last console errors; quick-pick reasons and an optional note; saved on the device only; Copy all notes (to paste into Claude), Download notes (with screenshots), Clear notes. Hidden in `?test`.
+- **Design language:** `DESIGN.md` + `src/theme.css`, kept identical by the check; the example UI and feedback window use only its variables.
+- **Model shrinking:** `npm run optimize-assets` (meshopt, about 60% smaller, same look).
+- Sims first, seeded and deterministic; test hooks; `npm run check` on laptop and phone; `npm run sim`; time log; GitHub Pages deploy.
+
 ## Folder map
 
 ```
@@ -15,6 +21,7 @@ game-kit/
 ├── README.md                  this file
 ├── starter/                   copy this into a new game's repo (HOW-TO-START.md says how)
 │   ├── HOW-TO-START.md        the setup session's steps
+│   ├── DESIGN.md              the UI look (colors, fonts, spacing, motion), same values as src/theme.css
 │   ├── CLAUDE.md              one-page project rules (fill the {{...}} blanks)
 │   ├── PLAN.md                lanes and items template
 │   ├── DECISIONS.md           one dated line per decision; Claude's own calls marked *(my call)*
@@ -30,6 +37,7 @@ game-kit/
 │   ├── .github/workflows/     deploy.yml: every push to main deploys to GitHub Pages
 │   ├── scripts/
 │   │   ├── check.mjs          npm run check: headless laptop + phone, screenshots, browser-vs-Node match, --url=
+│   │   ├── optimize-assets.mjs npm run optimize-assets: shrinks a game's copied models ~60%
 │   │   ├── sim.mjs            npm run sim: seeded fights → BALANCE.md against the targets
 │   │   └── log-time.mjs       npm run log-time: LOG.md time columns from the session transcript
 │   ├── timelog/               one file per session, written by log-time
@@ -37,9 +45,11 @@ game-kit/
 │   │   ├── main.js            start screen, modes, test hooks (?test ?seed ?mode ?tune ?debug, window.__game)
 │   │   ├── example/           the example mode: sim.js (pure, seeded) + data.js (every number)
 │   │   ├── view/              stage, KayKit figure loader, the example's playback
+│   │   ├── feedback.js, feedback-store.js, feedback.css   in-game feedback notes
+│   │   ├── theme.css          the UI variables (DESIGN.md mirrors them)
 │   │   ├── clock.js           test clock      tune.js  ?tune by name      debug.js  FPS overlay
 │   │   └── style.css
-│   └── public/models/units/   Knight, Skeleton Warrior, two animation files, two weapons (2.6 MB)
+│   └── public/models/units/   Knight, Skeleton Warrior, two animation files, two weapons (1.0 MB, shrunk)
 ├── assets/                    CC0 model library, one folder per pack, each with LICENSE.md
 │   ├── CATALOG.md             what's in each pack, the shared 23-bone rig, which game used what, gaps
 │   ├── kaykit-adventurers/    6 heroes, 31 weapons and props (3.0 MB)

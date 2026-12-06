@@ -1,3 +1,4 @@
+import { createFeedback } from './feedback.js'; // first, so it sees every console error from the start
 import * as THREE from 'three';
 import { createStage, frameCamera } from './view/stage.js';
 import { createFigures } from './view/units.js';
@@ -14,6 +15,7 @@ const TEST = params.has('test'); // ?test: the clock only moves when the check c
 const seed = Number(params.get('seed') ?? 1); // ?seed=N picks the fight
 const EXAMPLE = applyTune(EXAMPLE_DATA, params.get('tune')); // ?tune=foe.atk:60 tries numbers by name
 const MODES = ['example'];
+const GAME_NAME = document.title;
 const $ = (id) => document.getElementById(id);
 
 const canvas = $('game');
@@ -59,7 +61,7 @@ function leave() {
   screen = 'start';
   $('start').hidden = false;
   $('back').hidden = true;
-  scene.background = new THREE.Color(0x111522);
+  scene.background = new THREE.Color(getComputedStyle(document.documentElement).getPropertyValue('--color-bg').trim()); // from src/theme.css
 }
 
 for (const b of document.querySelectorAll('.mode')) b.addEventListener('click', () => enter(b.dataset.mode));
@@ -80,11 +82,41 @@ function render() {
   else renderer.clear();
   debug?.frame();
 }
+let paused = false; // the feedback window pauses everything that runs through step()
 function step(dt) {
+  if (paused) return;
   clock.tick(dt);
   view?.update(dt * 1000);
   figures.update(dt);
 }
+
+// FEEDBACK NOTES: fill this in for your game (HOW-TO-START.md). The player's note carries
+// this: gameTime is the in-game time or turn, summary is one short line saying where the
+// game is (screen, scores, HP, wave...), enough that you can picture the moment.
+function getFeedbackState() {
+  const v = view?.state();
+  return {
+    gameTime: `${clock.time.toFixed(1)} s`,
+    summary: v
+      ? `screen ${screen}; ${v.applied} events played; hero HP ${v.shown.hero}/${EXAMPLE.hero.hp}, foe HP ${v.shown.foe}/${EXAMPLE.foe.hp}${v.result ? `; result ${v.result}` : ''}`
+      : `screen ${screen}`,
+  };
+}
+// ?test hides the feedback button and the N key; ?test&feedbacktest turns them on for the check.
+const feedback = createFeedback({
+  canvas,
+  params,
+  commit: typeof __BUILD_COMMIT__ === 'string' ? __BUILD_COMMIT__ : 'unknown',
+  game: GAME_NAME,
+  enabled: !TEST || params.has('feedbacktest'),
+  getFeedbackState,
+  beforeCapture: () => render(), // a fresh frame, so the screenshot is never blank
+  pause: () => {
+    const was = paused;
+    paused = true;
+    return () => { paused = was; };
+  },
+});
 
 // Where each figure's feet and head land on screen (-1..1), for the check's framing test.
 function framing() {
@@ -105,8 +137,9 @@ function stateText() {
 }
 
 window.__game = {
-  state: () => ({ screen, loaded, seed, time: clock.time, figures: figures.list(), framing: stage ? framing() : [], example: view?.state() ?? null }),
+  state: () => ({ screen, loaded, seed, paused, time: clock.time, figures: figures.list(), framing: stage ? framing() : [], example: view?.state() ?? null }),
   stateText,
+  feedback,
   enter,
   leave,
   // Test clock: advance simulated time in fixed steps, then draw one frame.

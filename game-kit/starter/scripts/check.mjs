@@ -8,11 +8,12 @@
 //                                    the full check must still pass before a merge)
 import { build, preview } from 'vite';
 import { chromium } from 'playwright-core';
-import { existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { EXAMPLE } from '../src/example/data.js';
 import { runFight, fightDigest } from '../src/example/sim.js';
 import { applyTune } from '../src/tune.js';
+import { CAPS, loadNotes, saveNotes, notesToText } from '../src/feedback-store.js';
 
 const RUNS = 'check-output';
 const KEEP = 5;
@@ -39,6 +40,53 @@ for (const seed of [SEED, 2, 3]) {
   const [x, y] = [runFight(EXAMPLE, seed), runFight(EXAMPLE, seed)];
   if (JSON.stringify(x.events) !== JSON.stringify(y.events)) failures.push(`[node] seed ${seed}: two runs differ`);
   else summaries.push(`[node] seed ${seed} fight twice: identical (${x.result}, ${x.actions} actions)`);
+}
+
+// Feedback storage (Node): screenshots capped oldest first, a full or broken storage never throws.
+{
+  const fake = (limit = Infinity) => ({ data: {}, getItem(k) { return this.data[k] ?? null; }, setItem(k, v) { if (v.length > limit) throw new Error('quota'); this.data[k] = v; } });
+  const note = (i, shotLen) => ({ id: `n${i}`, at: 'x', reason: 'Idea', text: `note ${i}`, errors: [], shot: 'S'.repeat(shotLen) });
+  const st = fake();
+  let list = [];
+  for (let i = 0; i < 60; i++) list = saveNotes(st, 'k', [...list, note(i, 100_000)]).notes; // 6M characters of screenshots offered
+  const shots = list.reduce((a, n) => a + (n.shot?.length ?? 0), 0);
+  const firstWithShot = list.findIndex((n) => n.shot);
+  if (shots > CAPS.shotChars) failures.push(`[node] feedback: screenshots total ${shots} characters, cap is ${CAPS.shotChars}`);
+  else if (!list.at(-1).shot || list[0].shot || firstWithShot < 1) failures.push('[node] feedback: the oldest screenshots were not the ones dropped');
+  else if (list.length !== 60 || loadNotes(st, 'k').length !== 60) failures.push('[node] feedback: notes were lost when screenshots were dropped');
+  else summaries.push(`[node] feedback storage: 60 notes offered with 6 MB of screenshots, kept ${shots} characters of screenshots (newest), all 60 notes`);
+  const tiny = saveNotes(fake(250_000), 'k', Array.from({ length: 8 }, (_, i) => note(i, 90_000))); // storage that only takes 250 KB
+  if (!tiny.ok || JSON.stringify(tiny.notes).length > 250_000 || tiny.notes.at(-1).id !== 'n7') failures.push('[node] feedback: a small storage quota was not handled');
+  else summaries.push(`[node] feedback storage: a 250 KB quota is handled (${tiny.notes.length} notes kept, newest first)`);
+  const dead = saveNotes(fake(10), 'k', [note(0, 50)]);
+  if (dead.ok) failures.push('[node] feedback: unusable storage reported success');
+  if (loadNotes({ getItem: () => 'not json' }, 'k').length) failures.push('[node] feedback: corrupt storage was not ignored');
+  if (!notesToText([note(1, 0)], { game: 'g', commit: 'c' }).includes('id: n1')) failures.push('[node] feedback: text export is missing the id');
+}
+
+// The look: DESIGN.md and src/theme.css must list the same values; no other stylesheet may hold colors.
+{
+  const theme = readFileSync('src/theme.css', 'utf8');
+  const design = readFileSync('DESIGN.md', 'utf8');
+  const vars = [...theme.split('@media')[0].matchAll(/(--[a-z0-9-]+):\s*([^;]+);/g)].map((m) => [m[1], m[2].trim()]);
+  const rows = design.split('\n').filter((l) => l.startsWith('|') && l.includes('`--')).map((l) => l.split('|').map((c) => c.trim()));
+  const documented = new Map();
+  for (const cells of rows) {
+    const names = [...cells[2].matchAll(/`(--[a-z0-9-]+)`/g)].map((m) => m[1]);
+    const values = cells[3].split(' / ');
+    names.forEach((n, i) => documented.set(n, names.length === values.length ? values[i] : cells[3]));
+  }
+  let drift = 0;
+  for (const [n, v] of vars) {
+    if (!documented.has(n)) { failures.push(`[design] ${n} is in src/theme.css but not in DESIGN.md`); drift++; }
+    else if (documented.get(n).toLowerCase() !== v.toLowerCase()) { failures.push(`[design] ${n}: DESIGN.md says "${documented.get(n)}", src/theme.css says "${v}"`); drift++; }
+  }
+  for (const n of documented.keys()) if (!vars.some(([k]) => k === n)) { failures.push(`[design] ${n} is in DESIGN.md but not in src/theme.css`); drift++; }
+  for (const f of readdirSync('src').filter((f) => f.endsWith('.css') && f !== 'theme.css')) {
+    const hard = readFileSync(join('src', f), 'utf8').match(/#[0-9a-fA-F]{3,8}\b|\b(rgb|rgba|hsl|hsla)\(/g);
+    if (hard) { failures.push(`[design] src/${f} has colors of its own (${[...new Set(hard)].join(', ')}): use var(--color-...) from src/theme.css`); drift++; }
+  }
+  if (!drift) summaries.push(`[design] DESIGN.md matches src/theme.css (${vars.length} values); no colors outside theme.css`);
 }
 
 let server;
@@ -70,6 +118,10 @@ async function run(name, contextOptions, script, extra = '') {
     if (res.status() >= 400) failures.push(`[${name}] HTTP ${res.status()} ${res.url()}`);
   });
   page.on('pageerror', (err) => failures.push(`[${name}] page error: ${err.message}`));
+  page.on('request', (req) => {
+    const u = req.url();
+    if (!/^(data|blob):/.test(u) && new URL(u).origin !== new URL(base).origin) failures.push(`[${name}] request left the site: ${u}`);
+  });
   const url = new URL(base);
   url.search = `?test&seed=${SEED}${extra}`;
   await page.goto(url.href.replace('test=', 'test'));
@@ -131,6 +183,9 @@ async function walk(page, name, click) {
   if (s.screen !== 'start') failures.push(`[${name}] expected the start screen, got ${s.screen}`);
   if (!(await page.isEnabled('.mode[data-mode="example"]'))) failures.push(`[${name}] mode button not enabled after loading`);
   await shot(page, name, '0-start');
+  await page.keyboard.press('n');
+  await advance(page, 50);
+  if ((await page.locator('#fb-button, #fb-window').count()) || (await state(page)).paused) failures.push(`[${name}] feedback is not off in ?test (button or N key reacted)`);
   await click('.mode[data-mode="example"]');
   await advance(page, 200);
   s = await state(page);
@@ -159,6 +214,56 @@ async function debugOverlay(page, name) {
   summaries.push(`[${name}] ?debug overlay visible`);
 }
 
+
+// Feedback notes: open with the button (phone) or N (laptop), the game pauses, save a note in two taps,
+// the game resumes exactly, the note is stored, copied, downloaded and cleared. ?feedbacktest turns it on in ?test.
+async function feedbackFlow(page, name, click, key) {
+  await advance(page, 1000);
+  await page.evaluate(() => window.dispatchEvent(new ErrorEvent('error', { message: 'check sample error', filename: 'check.js', lineno: 1 })));
+  const snap = async () => { const s = await state(page); return JSON.stringify({ t: s.time, ex: s.example, f: s.figures }); };
+  const before = await snap();
+  if (key) await page.keyboard.press('n'); else await click('#fb-button');
+  if (!(await page.isVisible('#fb-window'))) return failures.push(`[${name}] feedback window did not open`);
+  if (!(await state(page)).paused) failures.push(`[${name}] game not paused while the feedback window is open`);
+  await advance(page, 700);
+  if ((await snap()) !== before) failures.push(`[${name}] game moved while the feedback window was open`);
+  if (!(await page.$eval('#fb-shot', (i) => i.src.startsWith('data:image/jpeg') && i.naturalWidth > 0))) failures.push(`[${name}] no screenshot in the feedback window`);
+  await shot(page, name, '4-feedback-window');
+  await click('.fb-chip[data-reason="Too hard"]');
+  await page.fill('#fb-text', 'Check note <b>bold</b> & more');
+  await click('#fb-save'); // two taps: a reason, then Save
+  if (await page.isVisible('#fb-window')) failures.push(`[${name}] window still open after Save`);
+  if ((await snap()) !== before || (await state(page)).paused) failures.push(`[${name}] game state not restored exactly after closing`);
+  await advance(page, 500);
+  if (Math.abs((await state(page)).time - JSON.parse(before).t - 0.5) > 0.02) failures.push(`[${name}] game did not resume after closing`);
+  await shot(page, name, '5-feedback-saved');
+  const notes = await page.evaluate(() => window.__game.feedback.notes());
+  const raw = await page.evaluate(() => window.__game.feedback.notes().length && localStorage.getItem(window.__game.feedback.key));
+  const n = notes[0];
+  if (notes.length !== 1 || !raw || JSON.parse(raw).length !== 1) failures.push(`[${name}] note not stored on the device (${notes.length} notes)`);
+  else if (n.reason !== 'Too hard' || n.text !== 'Check note <b>bold</b> & more' || n.seed !== String(SEED) || n.mode !== 'example' || !n.commit || !n.gameTime || !/screen example/.test(n.summary) || !n.shot?.startsWith('data:image/jpeg') || !/^[a-z0-9]{6}$/.test(n.id) || !n.errors.some((e) => e.includes('check sample error'))) failures.push(`[${name}] stored note is missing context: ${JSON.stringify({ ...n, shot: n.shot?.slice(0, 22) })}`);
+  else summaries.push(`[${name}] feedback: window paused the game, note ${n.id} stored (reason, text, seed ${n.seed}, mode ${n.mode}, build ${n.commit}, ${n.shot.length} char screenshot, sample error captured); game resumed exactly`);
+
+  if (key) await page.keyboard.press('n'); else await click('#fb-button');
+  await click('#fb-copy');
+  const copied = await page.evaluate(() => navigator.clipboard.readText());
+  for (const want of [`id: ${n.id}`, 'reason: Too hard', 'Check note <b>bold</b> & more', 'seed: 1', 'mode: example', `build: ${n.commit}`, 'check sample error']) if (!copied.includes(want)) failures.push(`[${name}] copied text is missing "${want}"`);
+  const [dl] = await Promise.all([page.waitForEvent('download'), click('#fb-download')]);
+  const file = readFileSync(await dl.path(), 'utf8');
+  if (!/feedback-\d{4}-\d\d-\d\d\.html$/.test(dl.suggestedFilename()) || !file.includes('data:image/jpeg') || !file.includes(n.id) || file.includes('<b>bold</b>')) failures.push(`[${name}] downloaded file is wrong (${dl.suggestedFilename()})`);
+  await shot(page, name, '6-feedback-export');
+  await click('#fb-clear');
+  if (!(await page.isVisible('#fb-clear-yes'))) failures.push(`[${name}] Clear notes did not ask to confirm`);
+  await click('#fb-clear-no');
+  if ((await page.evaluate(() => window.__game.feedback.notes().length)) !== 1) failures.push(`[${name}] "Keep them" lost the note`);
+  await click('#fb-clear');
+  await click('#fb-clear-yes');
+  if ((await page.evaluate(() => window.__game.feedback.notes().length)) !== 0) failures.push(`[${name}] Clear notes did not clear`);
+  await page.keyboard.press('Escape');
+  if (await page.isVisible('#fb-window') || (await snap()) === '') failures.push(`[${name}] Esc did not close the window`);
+  summaries.push(`[${name}] feedback: copy (clipboard text has id, reason, note, seed, mode, build, errors), download (html with screenshot, note text escaped), clear with confirm: all worked; no request left the site`);
+}
+
 const DEVICES = {
   laptop: [{ viewport: { width: 1280, height: 720 } }, (page) => (sel) => page.click(sel)],
   phone: [{ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true }, (page) => (sel) => page.tap(sel)],
@@ -167,6 +272,8 @@ for (const [name, [opts, input]] of Object.entries(DEVICES)) {
   await run(name, opts, (page) => walk(page, name, input(page)));
   await run(`${name}-defeat`, opts, (page) => tunedLoss(page, `${name}-defeat`, input(page)), `&mode=example&tune=${LOSE_TUNE}`);
 }
+await run('laptop-feedback', { ...DEVICES.laptop[0], permissions: ['clipboard-read', 'clipboard-write'] }, (page) => feedbackFlow(page, 'laptop-feedback', DEVICES.laptop[1](page), true), '&mode=example&feedbacktest');
+await run('phone-feedback', { ...DEVICES.phone[0], permissions: ['clipboard-read', 'clipboard-write'] }, (page) => feedbackFlow(page, 'phone-feedback', DEVICES.phone[1](page), false), '&mode=example&feedbacktest');
 await run('laptop-debug', DEVICES.laptop[0], (page) => debugOverlay(page, 'laptop-debug'), '&debug');
 
 await browser.close();

@@ -1,0 +1,51 @@
+/* The game's UI look, in one place. DESIGN.md lists the same values (npm run check fails if
+   they differ). Change the look HERE and in DESIGN.md, never per screen. Every other
+   stylesheet uses var(--...) and contains no colors or sizes of its own. */
+:root {
+  /* colors */
+  --color-bg: #111522;
+  --color-bg-glow: #2b3256;
+  --color-panel: #0a0c18c7;
+  --color-text: #f2ead8;
+  --color-accent: #f4d58d;
+  --color-line: #c79a4a;
+  --color-good: #4fbf63;
+  --color-bad: #e0584a;
+  --color-track: #2a1a1a;
+  --color-shadow: #4a2c10;
+  --color-on-accent: #1a1408;
+  --color-scrim: #05060ccc;
+  /* fonts and sizes */
+  --font-ui: system-ui, sans-serif;
+  --font-title: Georgia, serif;
+  --font-mono: ui-monospace, monospace;
+  --size-small: 12px;
+  --size-body: 15px;
+  --size-heading: 26px;
+  --size-result: 34px;
+  --size-title: 44px;
+  /* spacing, corners, lines */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --radius: 6px;
+  --radius-lg: 10px;
+  --line-width: 1px;
+  --line-width-strong: 2px;
+  /* motion (UI only) */
+  --dur-fast: 120ms;
+  --dur-medium: 240ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 0ms; --dur-medium: 0ms; }
+}
+
+/* shared building blocks */
+.panel { background: var(--color-panel); border: var(--line-width) solid var(--color-line); border-radius: var(--radius); padding: var(--space-2) var(--space-3); }
+.btn { padding: var(--space-2) var(--space-4); color: var(--color-text); background: var(--color-panel); border: var(--line-width) solid var(--color-line); border-radius: var(--radius); transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease); }
+.btn:not(:disabled):hover { border-color: var(--color-accent); }
+.btn.primary { color: var(--color-on-accent); background: var(--color-accent); border-color: var(--color-accent); font-weight: 700; }
+.icon { width: 1.25em; height: 1.25em; fill: none; stroke: currentColor; stroke-width: var(--line-width-strong); stroke-linecap: round; stroke-linejoin: round; }

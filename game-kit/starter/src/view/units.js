@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 
 // KayKit characters (CC0, see CREDITS.md) and the clips they play.
@@ -23,6 +24,7 @@ const ONCE = new Set(['attack', 'hit', 'death']); // play once; all but death fa
 
 export function createFigures(scene) {
   const loader = new GLTFLoader();
+  loader.setMeshoptDecoder(MeshoptDecoder); // reads files shrunk by `npm run optimize-assets` as well as plain ones
   const load = (f) => loader.loadAsync(DIR + f);
   const models = {};
   const rigs = {};

@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "check": "node scripts/check.mjs",
     "sim": "node scripts/sim.mjs",
-    "log-time": "node scripts/log-time.mjs"
+    "log-time": "node scripts/log-time.mjs",
+    "optimize-assets": "node scripts/optimize-assets.mjs"
   },
   "dependencies": {
     "three": "0.186.1"
