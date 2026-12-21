@@ -1,0 +1,18 @@
+== orig
+ twitch (calm frames, lower=steadier): {'Head mm': 7.2, 'LeftHand mm': 18.3, 'RightHand mm': 58.2, 'LeftFoot mm': 4.2, 'RightFoot mm': 13.5, 'RightToeBase mm': 13.2, 'Head deg': 2.86, 'LeftHand deg': 3.6, 'RightHand deg': 26.16, 'RightFoot deg': 2.66, 'blade deg': 26.66}
+ strike: {'top': 42, 'hit': 60, 'y_top': 1.767, 'y_hit': 0.818, 'peak_down': 6.79}
+ slide cm: {'LeftF 0-120': 4.1, 'LeftT 0-120': 3.0, 'RightF 0-49': 0.7, 'RightT 0-49': 0.6, 'RightF 59-91': 5.8, 'RightT 59-91': 8.1, 'RightF 103-120': 0.5, 'RightT 103-120': 0.7}  lowest toe vs floor cm -1.9
+ blade off video: mean 66 deg, worst 150
+ overlap front 91.3% side 75.4%
+== ../stage2_smooth/theta_moderate.npy
+ twitch (calm frames, lower=steadier): {'Head mm': 7.3, 'LeftHand mm': 16.3, 'RightHand mm': 20.0, 'LeftFoot mm': 4.2, 'RightFoot mm': 9.9, 'RightToeBase mm': 8.6, 'Head deg': 0.5, 'LeftHand deg': 1.45, 'RightHand deg': 4.62, 'RightFoot deg': 2.25, 'blade deg': 4.58}
+ strike: {'top': 38, 'hit': 60, 'y_top': 1.768, 'y_hit': 0.818, 'peak_down': 6.64}
+ slide cm: {'LeftF 0-120': 4.1, 'LeftT 0-120': 2.2, 'RightF 0-49': 0.7, 'RightT 0-49': 0.1, 'RightF 59-91': 5.8, 'RightT 59-91': 1.2, 'RightF 103-120': 0.5, 'RightT 103-120': 0.2}  lowest toe vs floor cm -2.0
+ blade off video: mean 0 deg, worst 0
+ overlap front 91.2% side 74.2%
+== ../stage2_smooth/theta_strong.npy
+ twitch (calm frames, lower=steadier): {'Head mm': 7.4, 'LeftHand mm': 16.0, 'RightHand mm': 19.9, 'LeftFoot mm': 4.2, 'RightFoot mm': 9.7, 'RightToeBase mm': 8.7, 'Head deg': 0.23, 'LeftHand deg': 1.13, 'RightHand deg': 3.27, 'RightFoot deg': 1.91, 'blade deg': 3.37}
+ strike: {'top': 38, 'hit': 60, 'y_top': 1.77, 'y_hit': 0.821, 'peak_down': 6.34}
+ slide cm: {'LeftF 0-120': 4.1, 'LeftT 0-120': 2.2, 'RightF 0-49': 0.7, 'RightT 0-49': 0.1, 'RightF 59-91': 5.8, 'RightT 59-91': 1.2, 'RightF 103-120': 0.8, 'RightT 103-120': 0.3}  lowest toe vs floor cm -1.6
+ blade off video: mean 0 deg, worst 0
+ overlap front 91.0% side 74.2%

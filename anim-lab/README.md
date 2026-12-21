@@ -193,4 +193,52 @@ Motion Lab's approach (track 2D joints in a two-view AI video, then match the bo
 - Better: the attack motion reads natural and fluid, the best motion of the four tests.
 - Worse: the Tripo Studio model's texture is poor; the cape moves oddly and clips; some limbs and extremities wiggle with small unnatural movements (frame-to-frame jitter from the fit).
 - Shippable only small or zoomed out, where the attack silhouette carries and the model detail and small movements don't show.
-- Next fixes, if pursued: smooth hands, feet and head harder (the jitter); a cape that collides with the body and flies out; a better-textured model.
+- Next fixes, if pursued: smooth hands, feet and head harder (the jitter; done as option A below); a cape that collides with the body and flies out; a better-textured model.
+
+# Test 4, option A: smoothing the twitch (2026-12-21)
+Same Stage 2 fit of the Tripo Studio knight, same model, cape and texture; no new video, no new fit, no paid calls. Only the cleanup was re-run: the hands, head and feet are smoothed, and the sword's wrist is turned to follow the video. Page: `page/knight4.html`, two new knights beside the scored one (top row: fitted, smoothed moderate, smoothed strong). Tools: `test4/tools/smooth4.py` (+ `smooth4_common.py`, `export_smooth4.py`, `eval_smooth4.py`); results and self-check pictures: `test4/stage2_smooth/`; clips: `page/clips/test4_smooth_moderate.json`, `test4_smooth_strong.json`.
+
+## What was done
+1. **Blade fix.** The known flaw was larger than 3 frames: from the hit (frame 59) to frame 97 the fit held the blade about 40° out to her side, and waved it back and forth on frames 90-104, where the video holds it straight in front of her, pointing forward-down at about 35-45°. Frame 57 also had the blade already pointing down while the video still has it up. The blade angle was read off the video at 13 frames (57-100) and the right wrist turned to match, blending back into the fit by frame 104. Wrist only: arm and hand positions are the fit's.
+2. **Flips removed.** Single-frame flips (a joint jumping and coming back) on the arms, head and feet are replaced from their neighbours (one found: right forearm, frame 107).
+3. **Smoothing.** Upper arms and forearms in their own space; hands, head and feet by the direction they point in the world, so a twitch further up the body no longer shakes them. Smoothing is cut to 2% from frame 46 to 66 (the downswing and the hit). The right leg is smoothed only while it is off the floor (frames 50-58 and 92-102).
+4. **Planted feet.** On each plant, the foot turns so its toe stays on the plant's own spot.
+5. Two strengths: **moderate** and **strong** (about four times harder).
+- Fingers: the fit never moved them frame to frame (they hold the grip from the start pose), so they had nothing to smooth; their twitch came from the wrist.
+- Not touched: hips, spine, legs while planted, cape, sword model, texture. The left hand still comes off the grip after the hit (that is the body fit, not the wrist).
+
+## Results (`test4/stage2_smooth/eval.txt`)
+| | Before | Moderate | Strong |
+|---|---|---|---|
+| Right hand twitch, position (calm frames) | 58 mm | 20 mm | 20 mm |
+| Right wrist twitch, turning | 26° | 4.6° | 3.3° |
+| Blade twitch, turning | 27° | 4.6° | 3.4° |
+| Head twitch, turning | 2.9° | 0.5° | 0.2° |
+| Left hand twitch, turning | 3.6° | 1.5° | 1.1° |
+| Right foot twitch, position | 14 mm | 10 mm | 10 mm |
+| Blade angle off the video (13 frames read) | 66° average, 150° worst | 0° | 0° |
+| Hit frame / hands top and at hit | 60 / 1.77 m / 0.82 m | 60 / 1.77 / 0.82 | 60 / 1.77 / 0.82 |
+| Downswing, fastest | 6.8 m/s | 6.6 (-2%) | 6.3 (-7%) |
+| Planted toe drift, worst | 8.1 cm | 1.2 cm | 1.2 cm |
+| Planted ankle slide, worst | 5.8 cm | 5.8 cm | 5.8 cm |
+| Outline overlap front / side | 91.3% / 75.4% | 91.2% / 74.2% | 91.0% / 74.2% |
+(Twitch = how much the movement changes direction from one frame to the next, averaged over the frames outside the strike; lower is steadier. Measured on the 120 frames that play.)
+- Head position barely moves (7 mm before and after): what remains comes from the hips and spine, which were left alone. Its turning, which reads as nodding, is down 6-12×.
+- Side overlap drops about 1 point because the blade now points forward as in the video, through a stretch of the video's outline the fit doesn't cover.
+- **Side effect seen on the page:** in the headless check the current clip and the moderate one fling the cape over her head around 2.9-3.3 s; the strong one keeps it down. The cape simulation was not changed; it reacts to the motion, and it may differ in real-time playback.
+- **Time:** about 15 min of hands-on work, about 8 min of machine waiting (installing the offline renderer about 2 min, page renders about 3 min, measuring about 3 min). The smoothing itself takes 2 s per version.
+
+## Note: faster fits next time (not done)
+- The outline passes are most of the fit's hour: each re-renders the model and compares outlines at the full 960×1080 per panel. Running them at half size (480×540), and only the last pass at full size, should cut each pass about 3-4×. Joint tracking can stay at 1080p.
+- The joints stage re-measures which numbers affect which frames every pass (a fixed cost per pass); that can be computed once and reused.
+- The per-frame warm start (about 4 min) can be skipped by starting from the previous clip's fit when re-running the same video.
+- Doing this smoothing pass and the blade check as part of cleanup costs seconds, not minutes.
+
+## Playbook lines
+- After any video fit, smooth hands, head and feet by where they point in the world, not by joint angle; keep smoothing near zero through the strike so the downswing and hit stay sharp.
+- Check the held weapon's angle against the video in both views on a dozen frames; fix it by turning the wrist only. A fit can track the hands well and still hold the blade wrong.
+- Pin planted feet by the toe, not by the foot's angle.
+- The twitch that reads worst is in the weapon hand: measure the right wrist and the blade first.
+
+## Verdict (user look score 1-5, smoothed attack viewed close)
+Pending.

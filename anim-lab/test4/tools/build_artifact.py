@@ -2,7 +2,7 @@
 import base64, os, shutil, sys
 src = os.path.join(os.path.dirname(__file__), '..', '..', 'page'); out = sys.argv[1]
 os.makedirs(out + '/tex2', exist_ok=True); os.makedirs(out + '/clips', exist_ok=True)
-for f in ['gear2.js', 'clothfix.js', 'tex2/cape.png', 'tex2/skirt.jpg', 'tex2/ribbon.jpg', 'clips/fitted.json', 'clips/test4_stage1.json', 'clips/test4_fitted.json', 'clips/test4_reference.mp4']:
+for f in ['gear2.js', 'clothfix.js', 'tex2/cape.png', 'tex2/skirt.jpg', 'tex2/ribbon.jpg', 'clips/fitted.json', 'clips/test4_stage1.json', 'clips/test4_fitted.json', 'clips/test4_smooth_moderate.json', 'clips/test4_smooth_strong.json', 'clips/test4_reference.mp4']:
     shutil.copy(f'{src}/{f}', f'{out}/{f}')
 for g in ['knight2', 'sword2', 'knight', 'knight4']:
     open(f'{out}/{g}_glb.js', 'w').write('export default "' + base64.b64encode(open(f'{src}/{g}.glb', 'rb').read()).decode() + '";\n')
