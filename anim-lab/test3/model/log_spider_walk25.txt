@@ -1,0 +1,7 @@
+task created 079cc431-02fa-46d3-8e62-b7b6b4fe492b (@retarget-8)
+animate_retarget · queued
+animate_retarget · running 99% · 079cc431
+animate_retarget · success 100% · 079cc431
+✓ animate_retarget · 079cc431-02fa-46d3-8e62-b7b6b4fe492b · 10 credits
+downloading artifacts…
+✓ artifacts saved to /home/user/practice-rpg/anim-lab/test3/model/tripo-out/retarget-8-079cc431

@@ -1,0 +1,25 @@
+── Plan ──────────────────────────
+input: ../../test2/pics/body_front_a2.png ../../test2/pics/back_a1.png
+model: v3.5-20261108 — explicit --model
+steps:
+  1. multiview-to-model  POST /v3/generation/multiview-to-model — generate a 3D model from multiple views
+     pbr=true texture_quality="detailed" geometry_quality="detailed" face_limit=60000 model="v3.5-20261108"
+deliverables: GLB
+cost impact:
+  · estimated generation cost: 65 credits (official list price)
+  · texture_quality detailed: higher price tier
+  · geometry detailed (Ultra): extra HD credit
+──────────────────────────────────
+model: v3.5-20261108 (explicit --model)
+task created 5b7b9c74-d2da-4518-8ec6-4289ffc18a81 (@body-front-a2)
+multiview_to_model · queued
+multiview_to_model · running 6% · 5b7b9c74
+multiview_to_model · running 17% · 5b7b9c74
+multiview_to_model · running 25% · 5b7b9c74
+multiview_to_model · running 40% · 5b7b9c74
+multiview_to_model · running 60% · 5b7b9c74
+multiview_to_model · running 88% · 5b7b9c74
+multiview_to_model · success 100% · 5b7b9c74
+✓ multiview_to_model · 5b7b9c74-d2da-4518-8ec6-4289ffc18a81 · 65 credits
+downloading artifacts…
+✓ artifacts saved to body_h35/tripo-out/body-front-a2-5b7b9c74

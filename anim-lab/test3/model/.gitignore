@@ -1,0 +1,8 @@
+# big model files: re-downloadable with tripo task get <task_id> --download (ids in *.result.json)
+*.glb
+*.fbx
+*.webp
+tripo-out/
+body_h35/
+spider/
+.tripo/

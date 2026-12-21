@@ -1,0 +1,6 @@
+task created 30ef20ec-c2f5-4310-9850-bef33ed7937b (@retarget-5)
+animate_retarget · queued
+animate_retarget · running 99% · 30ef20ec
+✓ animate_retarget · 30ef20ec-c2f5-4310-9850-bef33ed7937b · 10 credits
+downloading artifacts…
+✓ artifacts saved to /home/user/practice-rpg/anim-lab/test3/model/tripo-out/retarget-5-30ef20ec

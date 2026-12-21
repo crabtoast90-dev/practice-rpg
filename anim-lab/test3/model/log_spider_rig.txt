@@ -1,0 +1,8 @@
+task created d0bd3c68-64e8-4533-86c7-557ae1042d3e (@rig-2)
+animate_rig · queued
+animate_rig · running 57% · d0bd3c68
+animate_rig · running 99% · d0bd3c68
+animate_rig · success 100% · d0bd3c68
+✓ animate_rig · d0bd3c68-64e8-4533-86c7-557ae1042d3e · 25 credits
+downloading artifacts…
+✓ artifacts saved to /home/user/practice-rpg/anim-lab/test3/model/tripo-out/rig-2-d0bd3c68

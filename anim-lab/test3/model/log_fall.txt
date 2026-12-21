@@ -1,0 +1,6 @@
+task created 78c003a1-4bd5-4c54-bdbe-42b3d5260350 (@retarget-6)
+animate_retarget · queued
+animate_retarget · running 99% · 78c003a1
+✓ animate_retarget · 78c003a1-4bd5-4c54-bdbe-42b3d5260350 · 10 credits
+downloading artifacts…
+✓ artifacts saved to /home/user/practice-rpg/anim-lab/test3/model/tripo-out/retarget-6-78c003a1

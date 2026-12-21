@@ -1,0 +1,7 @@
+task created 38f5363a-bdc4-49e1-b2eb-95d997adee59 (@retarget-7)
+animate_retarget · queued
+animate_retarget · running 73% · 38f5363a
+animate_retarget · success 100% · 38f5363a
+✓ animate_retarget · 38f5363a-bdc4-49e1-b2eb-95d997adee59 · 10 credits
+downloading artifacts…
+✓ artifacts saved to /home/user/practice-rpg/anim-lab/test3/model/tripo-out/retarget-7-38f5363a

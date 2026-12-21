@@ -1,0 +1,9 @@
+[{"name":"idle_q","clip":"idle","t":1.5,"view":"q"},
+{"name":"idle_close","clip":"idle","t":1.5,"view":"close"},
+{"name":"walk_side","clip":"walk","t":1.2,"view":"side"},
+{"name":"run_q","clip":"run","t":1.0,"view":"q"},
+{"name":"run_back","clip":"run","t":1.3,"view":"back"},
+{"name":"slash_q","clip":"slash","t":2.2,"view":"q"},
+{"name":"hurt_q","clip":"hurt","t":3,"view":"q"},
+{"name":"fall_q","clip":"fall","t":2.5,"view":"q"},
+{"name":"spider_preset","clip":"idle","t":1.0,"view":"side","spider":"preset"}]

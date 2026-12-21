@@ -12,7 +12,8 @@ const sun=new THREE.DirectionalLight(0xfff0dd,2.4);sun.position.set(3,6,5);sun.c
 const rim=new THREE.DirectionalLight(0x8fb0ff,1.2);rim.position.set(-4,3,-5);scene.add(rim);
 const grid=new THREE.GridHelper(4,20,0x667,0x445);scene.add(grid);
 const g=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(q.get('m')||'../page/knight2.glb');
-const root=g.scene;scene.add(root);root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+const root=g.scene;scene.add(root);root.rotation.y=+(q.get('ry')||0);root.scale.setScalar(+(q.get('s')||1));
+if(q.get('env')){const {RoomEnvironment}=await import('three/addons/environments/RoomEnvironment.js');scene.environment=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.04).texture;scene.environmentIntensity=+q.get('env')}root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
 const mixer=new THREE.AnimationMixer(root);let act=null;
 const cam=new THREE.PerspectiveCamera(30,W/H,0.05,50);
 const V={front:[0,1,4.2,0.9],back:[0,1,-4.2,0.9],side:[4.2,1,0,0.9],left:[-4.2,1,0,0.9],q:[3,1.3,3,0.9],face:[0,1.55,0.9,1.52],low:[1.6,0.25,1.6,0.3],handR:[-0.9,1.0,0.9,1.0]};

@@ -1,0 +1,6 @@
+task created c9feac77-51ec-4e24-8545-6b52bcd1ed55 (@retarget-3)
+animate_retarget · queued
+animate_retarget · success 100% · c9feac77
+✓ animate_retarget · c9feac77-51ec-4e24-8545-6b52bcd1ed55 · 10 credits
+downloading artifacts…
+✓ artifacts saved to /home/user/practice-rpg/anim-lab/test3/model/tripo-out/retarget-3-c9feac77

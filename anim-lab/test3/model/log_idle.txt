@@ -1,0 +1,6 @@
+task created c501b3ab-bc49-4232-8f5e-428237941c3f (@retarget)
+animate_retarget · queued
+animate_retarget · running 99% · c501b3ab
+✓ animate_retarget · c501b3ab-bc49-4232-8f5e-428237941c3f · 10 credits
+downloading artifacts…
+✓ artifacts saved to /home/user/practice-rpg/anim-lab/test3/model/tripo-out/retarget-c501b3ab

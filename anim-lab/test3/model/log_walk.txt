@@ -1,0 +1,6 @@
+task created 24bc89e4-ecb1-4c7e-bc9f-9be976962a8a (@retarget-2)
+animate_retarget · queued
+animate_retarget · running 99% · 24bc89e4
+✓ animate_retarget · 24bc89e4-ecb1-4c7e-bc9f-9be976962a8a · 10 credits
+downloading artifacts…
+✓ artifacts saved to /home/user/practice-rpg/anim-lab/test3/model/tripo-out/retarget-2-24bc89e4

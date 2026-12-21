@@ -1,0 +1,23 @@
+── Plan ──────────────────────────
+input: ../pics/spider_a1.png
+model: v3.5-20261108 — explicit --model
+steps:
+  1. image-to-model  POST /v3/generation/image-to-model — generate a 3D model from one image
+     pbr=true texture_quality="detailed" face_limit=40000 model="v3.5-20261108"
+deliverables: GLB
+cost impact:
+  · estimated generation cost: 50 credits (official list price)
+  · texture_quality detailed: higher price tier
+──────────────────────────────────
+model: v3.5-20261108 (explicit --model)
+task created 4921c464-b1c5-4a4a-9fb2-1f4312603d70 (@spider-a1)
+image_to_model · queued
+image_to_model · running 8% · 4921c464
+image_to_model · running 24% · 4921c464
+image_to_model · running 39% · 4921c464
+image_to_model · running 61% · 4921c464
+image_to_model · running 93% · 4921c464
+image_to_model · success 100% · 4921c464
+✓ image_to_model · 4921c464-b1c5-4a4a-9fb2-1f4312603d70 · 50 credits
+downloading artifacts…
+✓ artifacts saved to spider/tripo-out/spider-a1-4921c464

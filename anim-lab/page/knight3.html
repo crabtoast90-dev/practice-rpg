@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knight and spider, Tripo end to end</title>
+<meta name="claude:search" content="Animation test 3: the knight built, rigged and animated end to end with Tripo (model, skeleton and preset clips), beside test 2's knight, plus an eight-legged spider on Tripo's creature rig with its walk preset and a walk written in code. Clip buttons, orbit camera, close view, cloth tests.">
+<style>
+:root{--bg:#111522;--glow:#2b3256;--panel:#0a0c18c7;--text:#f2ead8;--accent:#f4d58d;--line:#c79a4a;--on:#1a1408;--r:6px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--glow),var(--bg));color:var(--text);font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+header{padding:16px 16px 8px;max-width:1500px;margin:auto}
+h1{font:700 clamp(26px,4vw,40px)/1.05 Georgia,serif;margin:0;color:var(--accent);text-shadow:0 2px 0 #4a2c10}
+header p{margin:4px 0 0;max-width:80ch;opacity:.85}
+a{color:var(--accent)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar span{font-size:13px;opacity:.7;margin-right:2px;min-width:64px}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px 14px;min-height:44px;cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--accent);outline:none}
+button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
+main{max-width:1500px;margin:auto;padding:0 16px 24px}
+.controls{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+#stage{position:relative;width:100%;aspect-ratio:16/8;max-height:calc(100vh - 330px);min-height:440px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#1a1f33;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+.lbl{position:absolute;top:8px;font:700 14px Georgia,serif;color:var(--accent);text-shadow:0 1px 3px #000;pointer-events:none;padding:0 10px}
+.lbl small{display:block;font:12px system-ui,sans-serif;color:var(--text);opacity:.85}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-size:16px}
+.notes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;font-size:14px}
+.card h2{margin:0 0 4px;font:700 18px/1.2 Georgia,serif;color:var(--accent)}
+.card ul{margin:4px 0;padding-left:18px}
+@media(max-width:760px){#stage{aspect-ratio:9/16;max-height:none}.notes{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <h1>Knight and spider, Tripo end to end</h1>
+ <p>Test 3. Left: the knight made, rigged and animated with Tripo (model, skeleton and preset clips). Middle: test 2's knight (Tripo body, Meshy skeleton and clips). Right: an eight-legged spider on Tripo's creature rig. Same sword and cloth on both knights. Drag to orbit. <a href="knight2.html">Test 2 page</a> · <a href="index.html">Test 1 page</a></p>
+</header>
+<main>
+ <div class="controls">
+  <div class="bar" role="group" aria-label="Clip"><span>Knights</span>
+   <button data-clip="idle" aria-pressed="true">Idle</button><button data-clip="walk" aria-pressed="false">Walk</button><button data-clip="run" aria-pressed="false">Run</button><button data-clip="slash" aria-pressed="false">Slash</button><button data-clip="hurt" aria-pressed="false">Hurt</button><button data-clip="fall" aria-pressed="false">Fall</button>
+   <button id="replay">Replay</button><button id="slow" aria-pressed="false">Slow ¼×</button></div>
+  <div class="bar" role="group" aria-label="Spider walk"><span>Spider</span>
+   <button data-sp="preset" aria-pressed="false">Tripo walk preset</button><button data-sp="code" aria-pressed="true">Walk in code</button><button data-sp="still" aria-pressed="false">Stand</button></div>
+  <div class="bar" role="group" aria-label="Camera"><span>Camera</span>
+   <button data-view="q" aria-pressed="true">Three-quarter</button><button data-view="front" aria-pressed="false">Front</button><button data-view="side" aria-pressed="false">Side</button><button data-view="back" aria-pressed="false">Back</button><button data-view="close" aria-pressed="false">Close</button></div>
+  <div class="bar" role="group" aria-label="Cloth tests"><span>Cloth test</span>
+   <button id="t-stop">Run, then stop</button><button id="t-turn">Run, then turn round</button><button id="t-lunge">Slash</button></div>
+ </div>
+ <div id="stage"><div id="load">Loading…</div>
+  <div class="lbl" id="l3">Test 3 · Tripo knight<small id="c3"></small></div>
+  <div class="lbl" id="l2">Test 2 · Meshy rig<small id="c2"></small></div>
+  <div class="lbl" id="ls">Tripo spider<small id="cs"></small></div></div>
+ <div class="notes">
+  <div class="card"><h2>Test 3 knight</h2><ul>
+   <li>Body: Tripo H3.5 from the front and back pictures, 57k triangles, detailed PBR texture.</li>
+   <li>Skeleton: Tripo's rig (v3.0) in Mixamo naming, 65 bones with fingers.</li>
+   <li>Clips: Tripo presets, in place, one per call. "Hurt" is Tripo's injured-on-the-ground loop; "slash" is a two-handed overhead chop.</li>
+  </ul></div>
+  <div class="card"><h2>Test 2 knight</h2><ul>
+   <li>Body: Tripo P2 from the front picture only.</li>
+   <li>Skeleton and clips: Meshy (Tripo's rig was not on fal). It has no hurt or fall clip, so it stands for those.</li>
+  </ul></div>
+  <div class="card"><h2>Spider</h2><ul>
+   <li>Model and rig: Tripo H3.5 and its eight-leg rig.</li>
+   <li>Tripo's walk preset moves the body and one leg only: the rig names a leg "spine" and leaves the others unnamed.</li>
+   <li>"Walk in code": the same rig with each foot planted and the legs stepping in two alternating groups.</li>
+  </ul></div>
+ </div>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
+import {knightCloth, makeSwordSocket} from './gear2.js';
+import {makeSpiderGait} from './spider3.js';
+{
+const TEST=new URLSearchParams(location.search).has('test');
+const stage=document.getElementById('stage');
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:TEST});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.outputColorSpace=THREE.SRGBColorSpace;
+const envTex=new THREE.PMREMGenerator(R).fromScene(new RoomEnvironment(),0.04).texture;
+function makeScene(){const s=new THREE.Scene();s.background=new THREE.Color(0x1a1f33);s.environment=envTex;s.environmentIntensity=0.5;
+ s.add(new THREE.HemisphereLight(0xdfe6ff,0x3a3028,1.1));
+ const sun=new THREE.DirectionalLight(0xfff0dd,2.2);sun.position.set(3,6,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.02;Object.assign(sun.shadow.camera,{left:-3,right:3,top:3,bottom:-1});s.add(sun);
+ const rim=new THREE.DirectionalLight(0x8fb0ff,1.0);rim.position.set(-4,3,-5);s.add(rim);
+ const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#2a2b36';g.fillRect(0,0,256,256);g.strokeStyle='#3d3f52';g.lineWidth=4;g.strokeRect(0,0,256,256);g.strokeStyle='#33354a';g.lineWidth=2;g.beginPath();g.moveTo(128,0);g.lineTo(128,256);g.moveTo(0,128);g.lineTo(256,128);g.stroke();
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+ const floor=new THREE.Mesh(new THREE.CircleGeometry(3,64),new THREE.MeshStandardMaterial({map:t,roughness:1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;s.add(floor);
+ return {scene:s,ftex:t,floorOff:0};}
+
+const L=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);const tl=new THREE.TextureLoader();
+const tex=s=>{const t=tl.load(s);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const [g3,g2,sw,gs]=await Promise.all(['knight3.glb','knight2.glb','sword2.glb','spider3.glb'].map(f=>L.loadAsync(f)));
+document.getElementById('load').remove();stage.appendChild(R.domElement);
+const T={skirt:tex('tex2/skirt.jpg'),cape:tex('tex2/cape.png'),ribbon:tex('tex2/ribbon.jpg')};T.skirt.wrapS=THREE.RepeatWrapping;
+
+// --- a knight: model, clips (hips recentred, loops closed), sword on the hand, cloth ---
+function fixLoop(c){for(const t of c.tracks){const n=t.getValueSize(),v=t.values,tm=t.times;const t0=tm[0];for(let i=0;i<tm.length;i++)tm[i]-=t0;const last=tm[tm.length-1],dt=tm.length>1?tm[1]-tm[0]:1/30;const nt=new Float32Array(tm.length+1);nt.set(tm);nt[tm.length]=last+dt;const nv=new Float32Array(v.length+n);nv.set(v);nv.set(v.subarray(0,n),v.length);t.times=nt;t.values=nv}c.resetDuration();return c}
+function buildKnight(gltf,{clips,turn=0,scale=1,recentre}){
+ const S=makeScene();const facing=new THREE.Group();S.scene.add(facing);
+ const k=gltf.scene;k.rotation.y=turn;k.scale.setScalar(scale);facing.add(k);
+ k.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
+ const clipOf=n=>gltf.animations.find(a=>a.name===n);
+ recentre(gltf.animations,k);
+ const mixer=new THREE.AnimationMixer(k);const acts={};
+ for(const [name,c] of Object.entries(clips)){if(!c)continue;let clip=clipOf(c.src).clone();if(c.loop)clip=fixLoop(clip);const a=mixer.clipAction(clip);if(!c.loop){a.setLoop(THREE.LoopOnce);a.clampWhenFinished=true}acts[name]=a}
+ k.updateMatrixWorld(true);
+ const socket=makeSwordSocket(k);
+ const sword=sw.scene.clone();sword.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});sword.rotation.y=Math.PI/2;
+ const swordPivot=new THREE.Group();swordPivot.matrixAutoUpdate=false;swordPivot.add(sword);S.scene.add(swordPivot);
+ const cloth=knightCloth(k,T);
+ {const Mb=new THREE.Matrix4();cloth.colliders.add((p,q)=>{socket.frame(Mb);p.setFromMatrixPosition(Mb);const y=new THREE.Vector3().setFromMatrixColumn(Mb,1);p.addScaledVector(y,0.12);q.copy(p).addScaledVector(y,0.6)},0.025)}
+ for(const m of cloth.meshes)S.scene.add(m);
+ // the cape stays behind the chest: in deep forward bends (Tripo's slash) it otherwise slides over the head and catches at the side
+ {const cape=cloth.parts.at(-1),sp=k.getObjectByName('mixamorigSpine2'),qb=new THREE.Quaternion(),Fl=new THREE.Vector3(0,0,1).applyQuaternion(sp.getWorldQuaternion(qb).invert()),F=new THREE.Vector3(),P=new THREE.Vector3(),q=new THREE.Quaternion(),d=new THREE.Vector3();
+  const base=cape.colliders.push.bind(cape.colliders);cape.colliders.push=(p,m)=>{base(p,m);sp.getWorldPosition(P);F.copy(Fl).applyQuaternion(sp.getWorldQuaternion(q));const f=d.subVectors(p,P).dot(F);if(f>0.03)p.addScaledVector(F,0.03-f)}}
+ cloth.parts.at(-1).mesh.material.alphaTest=0.5;cloth.parts.at(-1).mesh.material.color.set(0xf3f0ea);
+ const K={...S,k,facing,mixer,acts,clips,socket,swordPivot,cloth,cur:null,curName:null,floorSpeed:0,floorTarget:0,turnT:-1,turnFrom:0};
+ K.play=(name,fade=0.3)=>{const want=clips[name]?name:'idle';const next=acts[want];
+  if(K.cur&&K.cur!==next){next.reset().setEffectiveWeight(1).play();K.cur.crossFadeTo(next,fade,false)}else next.reset().play();
+  K.cur=next;K.curName=want;K.floorTarget=clips[want].speed};
+ return K;}
+const M4=new THREE.Matrix4(),carryDir=new THREE.Vector3(),fwd=new THREE.Vector3(),wind=new THREE.Vector3();
+function tickKnight(K,dt){
+ if(K.turnT>=0){K.turnT+=dt;const u=Math.min(1,K.turnT/0.35);K.facing.rotation.y=K.turnFrom+Math.PI*(u*u*(3-2*u));if(u>=1)K.turnT=-1}
+ K.mixer.update(dt);K.socket.pose();
+ let cw=0;for(const [n,a] of Object.entries(K.acts))cw+=a.getEffectiveWeight()*(K.clips[n].carry||0);
+ K.k.updateMatrixWorld(true);carryDir.set(-0.45,-0.8,0.8).applyAxisAngle(THREE.Object3D.DEFAULT_UP,K.facing.rotation.y);K.socket.carry(Math.min(1,cw),carryDir);
+ K.floorSpeed+=(K.floorTarget-K.floorSpeed)*Math.min(1,dt*6);
+ fwd.set(0,0,1).applyAxisAngle(THREE.Object3D.DEFAULT_UP,K.facing.rotation.y);
+ K.floorOff+=K.floorSpeed*dt;K.ftex.offset.set(fwd.x*K.floorOff,-fwd.z*K.floorOff);
+ wind.copy(fwd).multiplyScalar(-K.floorSpeed);K.cloth.setWind(wind);
+ K.k.updateMatrixWorld(true);K.facing.updateMatrixWorld(true);
+ K.cloth.advance(dt);K.cloth.draw();
+ K.swordPivot.matrix.copy(K.socket.frame(M4));K.swordPivot.matrixWorldNeedsUpdate=true;}
+
+// test 3: Tripo exports face +x and stand 0.98 units tall -> turn to face +z, scale to 1.70 m.
+// Hips recentred over the bind pose (loops: their average; one-shots: their first frame).
+const HIPS='mixamorigHips';
+function recentreTo(anims,k,{oneShot}){const h=k.getObjectByName(HIPS);const bx=h.position.x,bz=h.position.z;
+ for(const c of anims){const t=c.tracks.find(t=>t.name===HIPS+'.position');if(!t)continue;const v=t.values;let x=0,z=0,n=v.length/3;
+  if(oneShot.includes(c.name)){x=v[0];z=v[2]}else{for(let i=0;i<v.length;i+=3){x+=v[i];z+=v[i+2]}x/=n;z/=n}
+  for(let i=0;i<v.length;i+=3){v[i]+=bx-x;v[i+2]+=bz-z}}}
+const K3=buildKnight(g3,{turn:-Math.PI/2,scale:1.7/0.981,
+ recentre:(a,k)=>recentreTo(a,k,{oneShot:['slash','hurt','fall']}),
+ clips:{idle:{src:'idle',speed:0,loop:true,label:'Idle (Tripo preset)'},walk:{src:'walk',speed:1.13,loop:true,carry:1,label:'Walk (Tripo preset)'},run:{src:'run',speed:3.95,loop:true,carry:1,label:'Run (Tripo preset)'},
+  slash:{src:'slash',speed:0,loop:false,label:'Slash (Tripo preset)'},hurt:{src:'hurt',speed:0,loop:false,label:'Hurt (Tripo preset)'},fall:{src:'fall',speed:0,loop:false,label:'Fall (Tripo preset)'}}});
+// test 2: as on its own page (Meshy clips; recentred to the plain idle)
+const K2=buildKnight(g2,{
+ recentre:(anims)=>{const mean=c=>{const t=c.tracks.find(t=>t.name===HIPS+'.position');const v=t.values;let x=0,z=0,n=v.length/3;for(let i=0;i<v.length;i+=3){x+=v[i];z+=v[i+2]}return [x/n,z/n,t]};
+  const ref=mean(anims.find(a=>a.name==='idle'));for(const c of anims){const [x,z,t]=mean(c);for(let i=0;i<t.values.length;i+=3){t.values[i]+=ref[0]-x;t.values[i+2]+=ref[1]-z}}},
+ clips:{idle:{src:'stance',speed:0,loop:true,label:'Combat stance (Meshy library)'},walk:{src:'walk',speed:0.75,loop:true,carry:1,label:'Walk (Meshy library)'},run:{src:'run',speed:2.31,loop:true,carry:1,label:'Run (Meshy library)'},
+  slash:{src:'slash',speed:0,loop:false,label:'Slash (Meshy library)'},hurt:null,fall:null}});
+const knights=[K3,K2];
+
+// --- spider: Tripo exports it facing +x, 1 m across: turned to face +z, scaled to 1.3 m (a big dog) ---
+const SP=makeScene();const spider=gs.scene;spider.scale.setScalar(1.3);spider.rotation.y=-Math.PI/2;SP.scene.add(spider);
+spider.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
+const spMixer=new THREE.AnimationMixer(spider);const spAct=spMixer.clipAction(gs.animations[0]);
+spider.updateMatrixWorld(true);const gait=makeSpiderGait(spider);
+let spMode='code',spT=0,spAmt=1,spSpeed=0;
+const SPEED_PRESET=0.35; // floor speed under the preset walk (its one moving leg)
+function setSpider(m){spMode=m;document.querySelectorAll('[data-sp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.sp===m));
+ if(m==='preset'){gait.rest();spAct.reset().play()}else{spAct.stop()}
+ document.getElementById('cs').textContent=m==='preset'?'Walk: Tripo preset (moves one leg)':m==='code'?'Walk: written in code on Tripo\'s rig':'Standing'}
+function tickSpider(dt){spT+=dt;
+ if(spMode==='preset'){spMixer.update(dt);spSpeed=SPEED_PRESET}
+ else{spAmt+=((spMode==='code'?1:0)-spAmt)*Math.min(1,dt*4);gait.update(spT,spAmt);spSpeed=gait.speed*spAmt}
+ SP.floorOff+=spSpeed*dt;SP.ftex.offset.set(0,-SP.floorOff);}
+
+// --- cameras: one orbit, applied to each view around its own anchor ---
+const views={q:[-2.6,1.45,3.4,0.95],front:[0,1.1,4.4,0.95],side:[-4.4,1.1,0,0.95],back:[0,1.3,-4.4,0.95],close:[-0.55,0.1,1.25,0]};
+const cam=new THREE.PerspectiveCamera(30,1,0.05,60);const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=0.6;ctl.maxDistance=8;
+let close=false;
+function setView(v){close=v==='close';const p=views[v];ctl.target.set(0,close?0:p[3],0);cam.position.set(p[0],p[1],p[2]);ctl.update();document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v))}
+setView('q');
+const vcam=new THREE.PerspectiveCamera(30,1,0.05,60),_off=new THREE.Vector3(),_an=new THREE.Vector3();
+function anchorKnight(K,out){if(!close)return out.set(0,0.95,0);K.k.getObjectByName('mixamorigHead').getWorldPosition(out);out.y-=0.08;return out}
+function anchorSpider(out){if(!close)return out.set(0,0.3,0);spider.getObjectByName('tripo0_Left_Limb_0').getWorldPosition(out);return out}
+
+let cur='idle',speed=1,script=null;
+const label=()=>{document.getElementById('c3').textContent=K3.clips[K3.curName]?.label||'';document.getElementById('c2').textContent=K2.clips[cur]?K2.clips[K2.curName].label:`No ${cur} clip: standing`};
+function play(name,fade){cur=name;for(const K of knights)K.play(name,fade);document.querySelectorAll('[data-clip]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.clip===name));label()}
+document.querySelectorAll('[data-clip]').forEach(b=>b.onclick=()=>{script=null;play(b.dataset.clip)});
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>setSpider(b.dataset.sp));
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+document.getElementById('replay').onclick=()=>{script=null;play(cur,0.15)};
+document.getElementById('slow').onclick=e=>{speed=speed===1?0.25:1;e.target.setAttribute('aria-pressed',speed!==1)};
+const scripts={stop:[[0,'idle'],[0.6,'run'],[2.6,'idle']],turn:[[0,'run'],[1.6,'turn'],[3.6,'idle']],lunge:[[0,'idle'],[0.5,'slash']]};
+const runScript=n=>{script={steps:scripts[n].slice(),t:0}};
+document.getElementById('t-stop').onclick=()=>runScript('stop');document.getElementById('t-turn').onclick=()=>runScript('turn');document.getElementById('t-lunge').onclick=()=>runScript('lunge');
+
+function tick(dt){
+ if(script){script.t+=dt;while(script.steps.length&&script.steps[0][0]<=script.t){const s=script.steps.shift()[1];if(s==='turn'){for(const K of knights){K.turnT=0;K.turnFrom=K.facing.rotation.y}}else play(s)}if(!script.steps.length)script=null}
+ for(const K of knights)tickKnight(K,dt);tickSpider(dt);}
+function resize(){R.setSize(stage.clientWidth,stage.clientHeight,false)}new ResizeObserver(resize).observe(stage);resize();
+const lbl={l3:document.getElementById('l3'),l2:document.getElementById('l2'),ls:document.getElementById('ls')};
+function drawView(scene,anchor,x,y,w,h,distMul){
+ const H=stage.clientHeight;R.setViewport(x,H-y-h,w,h);R.setScissor(x,H-y-h,w,h);
+ _off.copy(cam.position).sub(ctl.target).multiplyScalar(distMul);vcam.position.copy(anchor).add(_off);vcam.lookAt(anchor);vcam.aspect=w/h;vcam.updateProjectionMatrix();R.render(scene,vcam)}
+function render(){
+ const w=stage.clientWidth,h=stage.clientHeight,narrow=w<h;R.setScissorTest(true);
+ let r3,r2,rs;
+ if(narrow){const kh=Math.round(h*0.62);r3=[0,0,w/2,kh];r2=[w/2,0,w/2,kh];rs=[0,kh,w,h-kh]}
+ else{const a=Math.round(w*0.37),b=Math.round(w*0.30);r3=[0,0,a,h];r2=[a,0,b,h];rs=[a+b,0,w-a-b,h]}
+ drawView(K3.scene,anchorKnight(K3,_an),...r3,1);drawView(K2.scene,anchorKnight(K2,_an),...r2,1);
+ drawView(SP.scene,anchorSpider(_an),...rs,close?0.75:0.95);
+ for(const [k,r] of [['l3',r3],['l2',r2],['ls',rs]]){lbl[k].style.left=r[0]+'px';lbl[k].style.top=(r[1]+8)+'px';lbl[k].style.maxWidth=r[2]+'px'}}
+play('idle',0);setSpider('code');
+for(let i=0;i<180;i++)tick(1/120);
+const clock=new THREE.Clock();
+if(!TEST)R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),0.05)*speed;tick(dt);ctl.update();render()});
+// test hooks
+window.__lab3={
+ run(name,sec,{script:sc,spider:sp}={}){for(const K of knights){K.mixer.stopAllAction();K.cur=null;K.floorSpeed=0;K.facing.rotation.y=0;K.turnT=-1}script=null;spT=0;setSpider(sp||'code');
+  play('idle',0);for(let i=0;i<120;i++)tick(1/120);
+  if(sc)runScript(sc);else if(name)play(name,0);for(const K of knights)K.floorSpeed=K.floorTarget;
+  const n=Math.round(sec*120);for(let i=0;i<n;i++)tick(1/120);ctl.update();render();return {t:sec,clip:cur}},
+ view(v,dist){setView(v);if(dist){const d=cam.position.clone().sub(ctl.target).setLength(dist);cam.position.copy(ctl.target).add(d)}ctl.update();render()},
+ frame(){ctl.update();render();return R.domElement.toDataURL('image/png')},
+ step(dt){tick(dt)},knights,gait,spider,THREE,cam,ctl,
+};
+window.__ready=true;
+}
+</script>
+</body>
+</html>

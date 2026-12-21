@@ -79,3 +79,51 @@ Model's raw look **2.8**, movement set and animation (library idle, walk, run an
 - Tripo's rig and presets are not on fal; Meshy rigging/multi-animation is ($0.20 + $0.12 per clip, `_inplace` clip ids 600-696).
 - Library locomotion is made for empty hands: a weapon needs its own carry layer or armed clips.
 - Look ceiling with generated model + library clips + code cloth: about 2.8 for the model and 2.2 for motion. Getting to 4.0 needs a hand-made or hand-cleaned model and hand-authored or mocap motion, not a better auto pipeline.
+
+---
+
+# Test 3: the Tripo route, end to end (2026-12-21)
+
+Same knight, now with Tripo for the model, the skeleton and the clips (Meng To's recipe as written; test 2 could not, because Tripo's rig is not on fal). Plus a creature check: an eight-legged spider on Tripo's creature rig.
+
+- Page: `page/knight3.html` (shared as a private artifact). Left: test 3 knight. Middle: test 2's knight. Right: the spider. Same clip buttons, orbit camera, front/side/back/close, cloth tests; spider buttons switch between Tripo's walk preset, a walk in code, and standing. Hooks for checks: `?test`, `window.__lab3.run(clip, seconds, {script, spider})`, `view()`, `frame()`.
+- Code: `page/spider3.js` (the spider walk in code), `page/knight3.html` (two knights from one builder, sword and cloth from `page/gear2.js` unchanged).
+- Files: `test3/model/` (every request and result; big files git-ignored, re-downloadable with `tripo task get <id> --download`), `test3/pics/` (spider picture and prompt), `test3/tools/` (merge, measure, shots, artifact build), `test3/shots/`, `test3/COSTS.md`.
+- Tool: the Tripo CLI (`npm i -g tripo-cli`), signed in with a key saved locally.
+
+## Pipeline and tries
+| Step | What | Tries | Cost |
+|---|---|---|---|
+| 2 Body | Tripo H3.5 from the front AND back pictures (test 2's P2 took the front only), detailed geometry, detailed PBR, 57k triangles: under the rig's limit, so no retopology | 1 | $0.65 |
+| 3 Rig | Rig check, then Tripo rig v3.0 in Mixamo naming: 65 bones with fingers, the same names as test 2, so the cloth and sword code fit unchanged | 1 (+1 free check) | $0.25 |
+| 4 Clips | Tripo presets in place, one per call: idle, walk, run, slash, hurt, fall; merged into one file | 6 | $0.60 |
+| 5 Gear | Test 2's sword, skirt, ribbons and cape on the new rig; one fix: the cape is held behind the chest | - | $0 |
+| 6 Spider | One picture, H3.5 model, rig check (octopod), Tripo rig v3.0 + walk; again on rig v2.5 + walk | 1 / 1 / 2 / 2 | $1.27 |
+| | **Total** | | **$2.77** |
+
+## What differed from test 2, and why
+- **Skeleton naming:** Mixamo naming works with Tripo's presets (Meng To uses it too), so nothing in the cloth/sword code changed.
+- **Facing:** test 2 had to turn the model to face front before rigging (Meshy rigged a sideways model wrongly). Tripo is the opposite: the turned copy failed Tripo's rig check ("not riggable"); Tripo's own sideways file passed. So with Tripo, rig the file as Tripo made it and turn and scale it in the page (face +z, 1.70 m).
+- **Clips:** Tripo's six are longer and less "boxer" than Meshy's: a relaxed idle (15 s), a natural walk (1.13 m/s) and a fast run (about 3.9 m/s). "Slash" is a two-handed overhead chop with a deep forward bend; "hurt" is a 14-second injured-on-the-ground loop (sits, holds the knee), not a flinch; "fall" is a fall forward to lying. Run arrives parked 1 m forward and idle 20 cm sideways: re-centred in the page.
+- **Cloth in the slash:** the deep bend threw the cape over her head and left it caught at her side; fixed by holding the cape behind the chest. It still flares up at the bottom of the chop.
+- **Feet:** walk slides about 3 cm per planted step (worst 5.5 cm), run about 2.4 cm: the same as test 2.
+- **Skirt:** test 2's skirt was sized for test 2's body; on this one it flares a little off her left hip in the walk.
+
+## Preset moves available
+- Newest rig (v2.5/v3.0), biped: 11: idle, walk, run, dive, climb, jump, slash, shoot, hurt, fall, turn. One attack.
+- Old rig (v1.0), biped only: 90+, including box 1-3, front kick 1-2, slash, shoot, cast a spell, five hit reactions, chop, dance, emotes. Not tried (older skeleton).
+- Creatures: one walk each for four-, six- and eight-legged rigs; one "march" for snake and fish; none for birds.
+
+## Creature check
+- Tripo's eight-leg rig finds the eight legs (six bones each) but names only 7-9 of 62-66 bones, and calls one leg the "spine". Its walk preset therefore moves the body and one leg only and stands the abdomen straight up. Same on rig v2.5.
+- So a natural spider does not come from Tripo's preset. Meng To's notes describe his gait as code (feet planted on their own anchors, two alternating leg groups, curved lift). The page adds that walk in code on Tripo's rig (`page/spider3.js`): every foot stays planted while down, legs step in two groups.
+
+## Self-check (rendered frames)
+- Body front, side and back: faces front, feet on the floor, 1.70 m; back armour and bun match the back picture.
+- Close: face clean, eyes and mouth readable.
+- Clips: all six play; hands and elbows clean in the run; no tearing on the body.
+- Cloth: run-then-stop, run-then-turn and slash checked; cape flare in the turn and the slash.
+- Laptop and phone: no console errors; three views side by side on laptop, knights over spider on phone.
+
+## Verdict (user look scores 1-5)
+Pending.

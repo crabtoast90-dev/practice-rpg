@@ -1,0 +1,6 @@
+task created 254a2be5-55f1-4f1f-9220-189add3046fc (@rig)
+animate_rig · queued
+animate_rig · running 84% · 254a2be5
+✓ animate_rig · 254a2be5-55f1-4f1f-9220-189add3046fc · 25 credits
+downloading artifacts…
+✓ artifacts saved to /home/user/practice-rpg/anim-lab/test3/model/tripo-out/rig-254a2be5

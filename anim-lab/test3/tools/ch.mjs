@@ -1,0 +1,4 @@
+import {NodeIO} from '@gltf-transform/core';import {ALL_EXTENSIONS} from '@gltf-transform/extensions';import {MeshoptDecoder} from 'meshoptimizer';await MeshoptDecoder.ready;
+const d=await new NodeIO().registerExtensions(ALL_EXTENSIONS).registerDependencies({'meshopt.decoder':MeshoptDecoder}).read(process.argv[2]);
+for(const a of d.getRoot().listAnimations())for(const c of a.listChannels()){const o=c.getSampler().getOutput().getArray();const n=c.getSampler().getOutput().getElementSize();let mn=[],mx=[];for(let k=0;k<n;k++){let lo=1e9,hi=-1e9;for(let i=k;i<o.length;i+=n){lo=Math.min(lo,o[i]);hi=Math.max(hi,o[i])}mn.push(lo.toFixed(2));mx.push(hi.toFixed(2))}console.log(c.getTargetNode().getName(),c.getTargetPath(),mn.join(','),'->',mx.join(','))}
+const sk=d.getRoot().listSkins()[0];console.log('joints',sk.listJoints().length);

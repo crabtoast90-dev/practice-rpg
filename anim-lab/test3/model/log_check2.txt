@@ -1,0 +1,5 @@
+task created 3bd557b8-08cc-4d60-a178-49f6cf2108c7 (@rig-check-2)
+animate_prerigcheck · queued
+✓ animate_prerigcheck · 3bd557b8-08cc-4d60-a178-49f6cf2108c7 · 0 credits
+downloading artifacts…
+✓ artifacts saved to /home/user/practice-rpg/anim-lab/test3/model/tripo-out/rig-check-2-3bd557b8

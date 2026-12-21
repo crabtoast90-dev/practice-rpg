@@ -1,0 +1,5 @@
+task created de143a76-45cb-4b31-a52c-51d2950d96c7 (@rig-check)
+animate_prerigcheck · queued
+✓ animate_prerigcheck · de143a76-45cb-4b31-a52c-51d2950d96c7 · 0 credits
+downloading artifacts…
+✓ artifacts saved to /home/user/practice-rpg/anim-lab/test3/model/tripo-out/rig-check-de143a76

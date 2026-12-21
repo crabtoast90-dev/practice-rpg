@@ -1,0 +1,8 @@
+task created 7aab5155-00ae-4362-92e1-896a88f48bba (@rig-3)
+animate_rig · queued
+animate_rig · running 99% · 7aab5155
+animate_rig · running 99% · 7aab5155
+animate_rig · success 100% · 7aab5155
+✓ animate_rig · 7aab5155-00ae-4362-92e1-896a88f48bba · 25 credits
+downloading artifacts…
+✓ artifacts saved to /home/user/practice-rpg/anim-lab/test3/model/tripo-out/rig-3-7aab5155
