@@ -143,7 +143,7 @@ Model **3.2** ("the texture looks pretty bad"), movement set **3.3** ("some of t
 - Generated motion is good enough for simple locomotion; attacks and reactions need hand-authored or mocap motion to reach 4.0.
 
 # Test 4: the video fitted straight onto our own rig (2026-12-21)
-Motion Lab's approach (track 2D joints in a two-view AI video, then match the body's outline), rebuilt to pose **our** skeleton directly: no template body, no retargeting. Page: `page/knight4.html` (Test 4 fitted · test 2's library slash · test 1's fitted clip · Stage 1 fit · the reference video; replay buttons, orbit camera, Close view, slow ¼×). Costs: `test4/COSTS.md` (**$2.25** of $6). Tools: `test4/tools/`; results: `test4/stage1/`, `test4/stage2/`; videos: `test4/video/`.
+Motion Lab's approach (track 2D joints in a two-view AI video, then match the body's outline), rebuilt to pose **our** skeleton directly: no template body, no retargeting. Page: `page/knight4.html` (Test 4 fitted · test 2's library slash · test 1's fitted clip · Stage 1 fit · the reference video; replay buttons, orbit camera, Close view, slow ¼×). Costs: `test4/COSTS.md` (**$3.95** of $6). Tools: `test4/tools/`; results: `test4/stage1/`, `test4/stage2/` (Tripo Studio knight), `test4/stage2_test2body/` (first run on test 2's body); videos: `test4/video/`.
 
 ## Pipeline
 1. **Reference video:** Kling 4.5 image-to-video, 5 s, from a two-panel picture of the knight (front | side, flat light grey, full body, locked level cameras), a two-handed overhead chop where the body doesn't turn. 480p drafts (about $0.25 each), pick the one whose panels agree, then one 1080p final ($1).
@@ -159,13 +159,16 @@ Motion Lab's approach (track 2D joints in a two-view AI video, then match the bo
 | | Video | Body | Joints only (front / side) | After outline match | After cleanup |
 |---|---|---|---|---|---|
 | Stage 1 (gate) | test 1's picture, re-made at 480p | test 1's knight | 87.3% / 82.0% | 90.1% / 85.2% | **93.7% / 90.5%** |
-| Stage 2 (result) | test 2's knight with sword and cloth, 1080p | test 2's knight + gear | 87.5% / 68.2% | **92.4% / 78.4%** | 92.4% / 78.4% |
+| Stage 2 (result) | Tripo Studio knight with test 2's sword and cloth, 1080p | Tripo Studio knight (`test4/model/`), Meshy rig, + test 2's gear | 86.5% / 67.7% | 90.3% / 73.8% | **91.2% / 75.3%** |
+| Stage 2, first run (missed the Tripo Studio model) | test 2's knight with sword and cloth, 1080p | test 2's knight + gear | 87.5% / 68.2% | 92.4% / 78.4% | 92.4% / 78.4% |
 
 - **Gate passed** at Stage 1: side 90.5% (≥85%), and the rendered frames read as a downward strike (fists overhead, chop to below the belt with a forward bend).
-- **Stage 2:** the hit is at frame 58 (2.42 s). Hands go from 1.77 m to 0.80 m, peaking at 7.5 m/s downward. The sword follows the video (pointing back over her head in the wind-up, forward-down at the hit) once two knuckle points per hand were added to the fit; without them the wrist roll was free and the sword pointed the wrong way.
-- **Why Stage 2's side overlap is lower:** in the video her cape flies out horizontally behind her after the chop (frames 60-75, worst 61-63%); our hanging cape can't. On the body, the front view matches at 92%. The video's two panels also run 2-3 frames apart during the fastest swing.
-- **Cleanup on Stage 2:** the foot fix rebuilt the right leg on 2 frames. Two extra outline passes raised the side to 78.8% but made the feet slide more (left 3.1→9.0 cm), so they were dropped (`stage2/log_extra_passes_rejected.txt`). Final foot slide: left 3.1 cm, right 2.2 / 8.3 / 0.1 cm per plant.
-- **Compute:** Stage 1 (480p) about 7 min for joints plus 2 min per outline pass; Stage 2 (1080p) about 9 min plus 8-10 min per pass. About 45 min of machine time for one attack, start to finish.
+- **Stage 2 on the Tripo Studio knight** (the brief's body; the model reached `main` minutes after this session's copy was taken, so Stage 2 was first run on test 2's body, then redone): rigged with Meshy (Mixamo skeleton with fingers, $0.20); she faces front as delivered, so no turn was needed. Hit at frame 60 (2.50 s); hands from 1.77 m to 0.82 m. The sword follows the video (back over her head in the wind-up, forward-down after the hit) thanks to two knuckle points per hand.
+- **Why side overlap stays near 75%:** in the video her cape flies out horizontally behind her after the chop (worst frames 57-63 and 91-93, about 63%); our hanging cape can't. The cape also has cut-outs at its hem where the video's is solid. The body itself lines up: front 91%.
+- **Cleanup on Stage 2:** two extra outline passes with weight on the worst frames (side 73.8 → 75.3%), then the foot fix rebuilt the right leg on frames 61-68 (slide 7.2 → 5.8 cm). One bad frame (58, the blade flipped mid-swing) was dropped so playback blends from 57 to 59. Final foot slide: left 4.1 cm, right 0.7 / 5.8 / 0.5 cm per plant.
+- **Known flaw:** for about 3 frames around the hit the blade hangs nearly straight down instead of angling forward as in the video.
+- On test 2's body the same steps gave 92.4% / 78.4% (`stage2_test2body/`): there, two extra passes made the feet worse (left 3.1 → 9.0 cm) and were dropped. Check feet after each pass.
+- **Compute:** Stage 1 (480p) about 7 min for joints plus 2 min per outline pass; Stage 2 (1080p) about 10 min for joints plus 7-8 min per pass. About an hour of machine time for one attack at 1080p, start to finish (tracking 2.5 min).
 
 ## How much was clip-specific
 - **Reusable as is:** tracker, matte, camera finder, solver, cleanup, hit finder, trim, compare renders, page. Cloth approximation and gear export: once per character.
@@ -173,15 +176,16 @@ Motion Lab's approach (track 2D joints in a two-view AI video, then match the bo
 - **Per character:** a reference render of the character with gear (the same page that shows them), its cameras, and which parts are cloth.
 
 ## Cost of the next one (estimate)
-- **A second attack, same hero:** 2-4 drafts plus a final ($1.50-2.00), about 45 min machine time and about 20 min of hands-on time (pick the draft, set the foot windows, check the frames).
-- **A second hero:** add about 1-2 hours once: render their two-panel picture and set up their gear and cloth parts for the fit. If their cloth flies a lot, expect the side overlap to stay near 80% unless the fit gets a real cloth simulation.
+- **A second attack, same hero:** 2-4 drafts plus a final ($1.50-2.00), about an hour of machine time and about 20 min of hands-on time (pick the draft, set the foot windows, check the frames).
+- **A second hero:** a rig ($0.20 with Meshy, 2 minutes) and about 30-60 min once: render their two-panel picture with gear, check cameras and cloth parts. This test's swap to the Tripo Studio knight took about 1 hour of hands-on work plus an hour of machine time, all tools unchanged. If their cloth flies a lot, expect the side overlap to stay near 80% unless the fit gets a real cloth simulation.
 
 ## Playbook lines
 - Fit AI video straight onto the game rig (no template, no retarget): 2D joints from both panels, then outline match, fixed bone lengths, pinned feet.
 - In the fit, treat capes and skirts as hanging cloth, not as skinned mesh; let the game's cloth do the rest.
 - For a held weapon, track two knuckles per hand, or the wrist roll (and the blade) is a guess.
 - Reject drafts whose two panels disagree or whose body turns; an AI video's panels can drift 2-3 frames apart in fast swings.
-- Kling on fal returns a draft id: a 480p draft can likely be finished at 1080p as the same take (not tried).
+- The 1080p final is a new take, not the 480p draft upscaled: check it again before fitting. (Kling on fal returns a draft id that may allow finishing the same take; not tried.)
+- Hold the side camera at a true profile when refining it: a free side camera turns to cover a flying cape.
 - More outline passes can trade foot slide for a little overlap: check feet after each pass.
 
 ## Verdict (user look score 1-5, fitted attack viewed close)

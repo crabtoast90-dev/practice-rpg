@@ -1,10 +1,23 @@
-contacts [['Left', 0, 120], ['Right', 0, 50], ['Right', 60, 92], ['Right', 104, 120]]
-planted-foot points ignored 123
-warm start 0.0 s
-stage J 61.5 s cost 8157.8
-joints only: front 87.5%  side 68.2%
-  pass 1: front 90.0%  side 74.5%
-  pass 2: front 91.4%  side 77.0%
-  pass 3: front 92.1%  side 78.1%
-  pass 4: front 92.4%  side 78.4%
-silhouettes: front 92.4%  side 78.4%  (2422 s)
+contacts [['Left', 0, 120], ['Right', 0, 49], ['Right', 59, 91], ['Right', 103, 120]]
+planted-foot points ignored 9
+warm start 255.0 s
+stage J 303.9 s cost 47512.6
+joints only: front 86.5%  side 67.7%
+  pass 1: front 87.9%  side 69.8%
+  pass 2: front 88.6%  side 71.0%
+  pass 3: front 88.6%  side 71.1%
+  pass 4: front 90.3%  side 73.8%
+silhouettes: front 90.3%  side 73.8%  (1911 s)
+contacts [['Left', 0, 120], ['Right', 0, 49], ['Right', 59, 91], ['Right', 103, 120]]
+planted-foot points ignored 9
+joints only: front 90.3%  side 73.8%
+  boosted frames [np.int64(20), np.int64(21), np.int64(22), np.int64(23), np.int64(24), np.int64(26), np.int64(27), np.int64(28), np.int64(29), np.int64(30), np.int64(31), np.int64(33), np.int64(34), np.int64(35), np.int64(36), np.int64(37), np.int64(38), np.int64(39), np.int64(40), np.int64(41), np.int64(42), np.int64(43), np.int64(44), np.int64(45), np.int64(51), np.int64(52), np.int64(53), np.int64(54), np.int64(55), np.int64(56), np.int64(57), np.int64(58), np.int64(59), np.int64(60), np.int64(61), np.int64(62), np.int64(63), np.int64(64), np.int64(65), np.int64(66), np.int64(67), np.int64(68), np.int64(69), np.int64(70), np.int64(71), np.int64(72), np.int64(73), np.int64(74), np.int64(75), np.int64(76), np.int64(77), np.int64(78), np.int64(79), np.int64(80), np.int64(81), np.int64(82), np.int64(83), np.int64(84), np.int64(85), np.int64(86), np.int64(87), np.int64(88), np.int64(89), np.int64(90), np.int64(91), np.int64(92), np.int64(93), np.int64(94), np.int64(95), np.int64(96), np.int64(97), np.int64(98), np.int64(99), np.int64(100), np.int64(101), np.int64(105)]
+  pass 1: front 90.9%  side 74.7%
+  boosted frames [np.int64(26), np.int64(29), np.int64(31), np.int64(33), np.int64(34), np.int64(35), np.int64(36), np.int64(37), np.int64(38), np.int64(39), np.int64(40), np.int64(41), np.int64(42), np.int64(43), np.int64(44), np.int64(51), np.int64(52), np.int64(53), np.int64(54), np.int64(55), np.int64(56), np.int64(57), np.int64(58), np.int64(59), np.int64(60), np.int64(61), np.int64(62), np.int64(63), np.int64(64), np.int64(65), np.int64(66), np.int64(67), np.int64(68), np.int64(69), np.int64(70), np.int64(71), np.int64(72), np.int64(73), np.int64(74), np.int64(75), np.int64(76), np.int64(77), np.int64(78), np.int64(79), np.int64(80), np.int64(81), np.int64(82), np.int64(83), np.int64(84), np.int64(85), np.int64(86), np.int64(87), np.int64(88), np.int64(89), np.int64(90), np.int64(91), np.int64(92), np.int64(93), np.int64(94), np.int64(95), np.int64(96), np.int64(99), np.int64(100), np.int64(105)]
+  pass 2: front 91.3%  side 75.3%
+silhouettes: front 91.3%  side 75.3%  (880 s)
+contacts [['Left', 0, 120], ['Right', 0, 49], ['Right', 59, 91], ['Right', 103, 120]]
+planted-foot points ignored 9
+joints only: front 91.2%  side 75.3%
+silhouettes: front 91.2%  side 75.3%  (32 s)
+cleanup: frame 58 (blade flip mid-swing) dropped from the clip; playback blends 57 to 59

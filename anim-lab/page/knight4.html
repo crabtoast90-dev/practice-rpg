@@ -69,8 +69,8 @@ import {knightCloth, makeSwordSocket} from './gear2.js';
 {
 const TEST=new URLSearchParams(location.search).has('test');
 const UNITS=[
- {id:'fit4',name:'Test 4 · fitted',body:'k2',clip:'clips/test4_fitted.json',note:'This test. The reference video fitted straight onto test 2\'s knight\'s own skeleton; sword on her hand, skirt and cape simulated.'},
- {id:'lib2',name:'Test 2 · library slash',body:'k2',lib:'slash',note:'Test 2\'s library "slash" on the same knight, as delivered.'},
+ {id:'fit4',name:'Test 4 · fitted',body:'k4',clip:'clips/test4_fitted.json',note:'This test. The Tripo Studio knight (Meshy rig); the reference video fitted straight onto her own skeleton. Sword on her hand, test 2\'s skirt and cape simulated.'},
+ {id:'lib2',name:'Test 2 · library slash',body:'k2',lib:'slash',note:'Test 2\'s library "slash" on test 2\'s knight, as delivered.'},
  {id:'fitA',name:'Test 1 · fitted (A)',body:'k1',clip:'clips/fitted.json',note:'Test 1\'s Method A: fitted on a template body, then transferred to the knight.'},
  {id:'fit1',name:'Test 4 · stage 1 fit',body:'k1',clip:'clips/test4_stage1.json',note:'Stage 1 of this test: a re-made test 1 video fitted on test 1\'s knight\'s own rig, no transfer.'}];
 const stage=document.getElementById('stage');
@@ -82,7 +82,7 @@ const rim=new THREE.DirectionalLight(0x8fb0ff,1.1);rim.position.set(-4,3,-5);sce
 const GAP=4;
 const L=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);const tl=new THREE.TextureLoader();
 const tex=async s=>{const t=await tl.loadAsync(s);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
-const [g2,sw,g1,...cj]=await Promise.all([L.loadAsync('knight2.glb'),L.loadAsync('sword2.glb'),L.loadAsync('knight.glb'),...UNITS.map(u=>u.clip?fetch(u.clip).then(r=>r.json()):null)]);
+const [g2,sw,g1,g4,...cj]=await Promise.all([L.loadAsync('knight2.glb'),L.loadAsync('sword2.glb'),L.loadAsync('knight.glb'),L.loadAsync('knight4.glb'),...UNITS.map(u=>u.clip?fetch(u.clip).then(r=>r.json()):null)]);
 const T={skirt:await tex('tex2/skirt.jpg'),cape:await tex('tex2/cape.png'),ribbon:await tex('tex2/ribbon.jpg')};T.skirt.wrapS=THREE.RepeatWrapping;
 clothFix(g1.scene,{r0:0.06,r1:0.16,toHips:1});
 document.getElementById('load').remove();stage.appendChild(R.domElement);
@@ -92,7 +92,7 @@ function meanHips(c){const t=c.tracks.find(t=>t.name===hipsName+'.position');con
 const ref=meanHips(g2.animations.find(a=>a.name==='idle'));
 let speed=1;const M=new THREE.Matrix4();
 const units=UNITS.map((u,i)=>{
- const src=u.body==='k2'?g2.scene:g1.scene;const root=SkeletonUtils.clone(src);const holder=new THREE.Group();holder.add(root);scene.add(holder);
+ const src={k2:g2.scene,k4:g4.scene,k1:g1.scene}[u.body];const root=SkeletonUtils.clone(src);const holder=new THREE.Group();holder.add(root);scene.add(holder);
  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
  const disc=new THREE.Mesh(new THREE.CircleGeometry(1.2,48),new THREE.MeshStandardMaterial({color:0x2b2a33,roughness:1}));disc.rotation.x=-Math.PI/2;disc.receiveShadow=true;holder.add(disc);
  let clip,hit;
@@ -101,7 +101,7 @@ const units=UNITS.map((u,i)=>{
  const mixer=new THREE.AnimationMixer(root);const act=mixer.clipAction(clip);act.setLoop(THREE.LoopOnce);act.clampWhenFinished=true;
  const U={...u,holder,root,disc,mixer,act,clip,hit,t:-1,meshes:[disc]};U.hips=root.getObjectByName(hipsName);
  root.traverse(o=>{if(o.isMesh)U.meshes.push(o)});
- if(u.body==='k2'){
+ if(u.body!=='k1'){
   U.socket=makeSwordSocket(root);const s=sw.scene.clone();s.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});s.rotation.y=Math.PI/2;
   U.pivot=new THREE.Group();U.pivot.matrixAutoUpdate=false;U.pivot.add(s);scene.add(U.pivot);U.meshes.push(U.pivot);
   // the fitted clip carries her start pose (sword down at her side); the library clip carries its own

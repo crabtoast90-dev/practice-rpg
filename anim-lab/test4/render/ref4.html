@@ -16,7 +16,7 @@ const d1=new THREE.DirectionalLight(0xffffff,1.5);d1.position.set(2,4,5);scene.a
 const d2=new THREE.DirectionalLight(0xffffff,0.8);d2.position.set(-5,3,1);scene.add(d2);
 const L=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);const tl=new THREE.TextureLoader();
 const tex=async s=>{const t=await tl.loadAsync(s);t.colorSpace=THREE.SRGBColorSpace;return t};
-const [g2,sw]=await Promise.all([L.loadAsync('/anim-lab/page/knight2.glb'),L.loadAsync('/anim-lab/page/sword2.glb')]);
+const [g2,sw]=await Promise.all([L.loadAsync('/anim-lab/page/'+(Q.get('body')||'knight2.glb')),L.loadAsync('/anim-lab/page/sword2.glb')]);
 const k2=g2.scene;scene.add(k2);k2.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
 const socket=makeSwordSocket(k2);
 const sword=sw.scene;const pivot=new THREE.Group();pivot.matrixAutoUpdate=false;pivot.add(sword);scene.add(pivot);sword.rotation.y=Math.PI/2;
