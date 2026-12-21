@@ -30,3 +30,37 @@ Cost: about $3.52 of the $50 fal budget (Meshy $1.52, four drafts $1.00, 1080p f
 
 ## Verdict (user look scores 1-5)
 Stock 2.9, A fitted 1.7, B authored 1.8: "These are all pretty far off." Neither video method beat the stock library clip. Of the two, B is the one to keep; but at this quality the cheaper path is the stock library plus a cloth fix, and custom attacks need a hand animator or a better rig than an auto-rig with skinned cloth.
+
+---
+
+# Test 2: one character built "designed for the rig" (2026-12-21, in progress)
+
+Same knight, rebuilt with Meng To's recipe (github.com/MengTo/Skills, game-development: character-turnaround-sheet, image-to-rigged-character, character-rig, video-to-animations): a body with no loose parts, gear and cloth as separate pieces, a standard skeleton with library clips, cloth that moves on its own.
+
+- Page: `page/knight2.html` (linked from `page/index.html`). Clip buttons, orbit camera, front/side/back/close, cloth tests (run then stop, run then turn, lunge), test 1's stock slash alongside. Hooks for checks: `?test`, `window.__lab2.run(clip, seconds)`, `view()`, `frame()`, `step()`.
+- Code: `page/gear2.js` (Verlet cloth with pinned roots, damping, length-from-pin limits, capsule contacts on hips, legs, torso, arms, plus a skirt shape for the cape and the blade for all cloth; sword socket measured from the hand bones each frame, finger curl and a wrist "carry" layer).
+- Sources and tools: `test2/pics/` (pictures and prompts), `test2/model/` (every request and result; big files git-ignored, re-downloadable from the result URLs), `test2/tools/`, `test2/shots/`, `test2/COSTS.md`.
+
+## Pipeline and tries
+| Step | What | Tries | Cost |
+|---|---|---|---|
+| 1 Pictures | Nano Banana 3 Edit: body front (A-pose, hair tied up in a bun, bodysuit, armour, no skirt/cape/sword), body back, skirt with ribbons, cape, a new sword | front 2, others 1 | $0.43 |
+| 2 Body | Tripo P2 image-to-3D, quads 25k (51k triangles), detailed PBR 4K, front view only (P2 takes one picture) | 1 | $1.20 |
+| 3-4 Rig and clips | Meshy rigging on fal (Tripo's rig and presets are not on fal), 8 library clips in place | 2 (+1 refused, free) | $2.32 |
+| 5 Sword | Tripo H3.5 image-to-3D from the sword picture, scaled to 1 m, grip at the origin | 1 | $0.40 |
+| 5 Cloth | Skirt, two ribbons, cape built in code as simulated panels, textured from the pictures (no 3D generation) | - | $0 |
+| | **Total so far** | | **$4.35** |
+
+## Where the recipe had to bend
+- **Rig:** Tripo's rig and preset clips are not offered on fal, so Meshy rigs and supplies the clips (allowed fallback). The Tripo FBX faces sideways; Meshy's first rig put the left arm bones down her midline (clips looked rubbery). Turning the body to face front and standing it at 1.7 m fixed it, and then Meshy also accepted the Mixamo skeleton with fingers (65 bones, `mixamorig:` names).
+- **Cloth:** generated 3D cloth is a closed shell that can't hang or swing, so the skirt, ribbons and cape are particle panels in code, textured from the step 1 pictures.
+- **Sword in walk/run:** the library walk and run are made for empty hands, so a small wrist layer points the blade forward, outward and down while moving (off for the stance and the slash). Fingers are curled round the grip by a pose layer.
+- **Clips:** the combat stance arrives with its hips 44 cm to the side: all clips recentred to the plain idle's hips. Loops closed by repeating the first key.
+- **Feet:** clips are in place; the floor scrolls at the speed measured from the planted foot (walk 0.75 m/s, run 2.31 m/s).
+
+## Self-check (rendered frames)
+- Face, hands, armpits and elbows in the run: clean, no tearing (the body has no loose parts left to tear).
+- Feet: on the floor in the low view; slide per planted step 2-3 cm on average, 4.5 cm worst (test 1 stock: 18.6 cm).
+- Cloth: hangs and swings through run-then-stop and the lunge without tearing; skirt opens at the slit in wide stances.
+- First bad frames found and fixed: cloth flung up on a hard cut (speed cap), skirt waist like a shelf (hip contact too wide), skirt showing through the cape on a turn (skirt shape for the cape, more iterations), blade pushing the skirt into a box (blade carried outward).
+- Still visible: for one or two frames of the 180° whip turn a few specks of skirt show through the cape; the library idle used is a fighting stance (the plain idle turns round to look behind her).

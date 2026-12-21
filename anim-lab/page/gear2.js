@@ -175,11 +175,11 @@ export function knightCloth(root, tex) {
   const g = n => root.getObjectByName(B(n)), w = new THREE.Vector3(), w2 = new THREE.Vector3();
   const mid = (a, b, out) => out.copy(g(a).getWorldPosition(w)).add(g(b).getWorldPosition(w2)).multiplyScalar(0.5);
   const skirtShape = [
-    { fn: (p, q) => { g('Hips').getWorldPosition(p); p.y -= 0.05; mid('LeftLeg', 'RightLeg', q); }, r: 0.2, p: new THREE.Vector3(), q: new THREE.Vector3() },
-    { fn: (p, q) => { mid('LeftLeg', 'RightLeg', p); mid('LeftFoot', 'RightFoot', q); q.y = Math.max(q.y, 0.25); }, r: 0.26, p: new THREE.Vector3(), q: new THREE.Vector3() },
+    { fn: (p, q) => { g('Hips').getWorldPosition(p); p.y -= 0.05; mid('LeftLeg', 'RightLeg', q); }, r: 0.235, p: new THREE.Vector3(), q: new THREE.Vector3() },
+    { fn: (p, q) => { mid('LeftLeg', 'RightLeg', p); mid('LeftFoot', 'RightFoot', q); q.y = Math.max(q.y, 0.25); }, r: 0.3, p: new THREE.Vector3(), q: new THREE.Vector3() },
   ];
   const cape = new Cloth({
-    root, colliders: colliders.with(skirtShape), cols: CC, rows: CR, map: tex.cape, margin: 0.018, iters: 12, drag: 1.4,
+    root, colliders: colliders.with(skirtShape), cols: CC, rows: CR, map: tex.cape, margin: 0.02, iters: 16, drag: 1.4,
     rest: (c, r) => {
       const t = r / (CR - 1), s = c / (CC - 1); const ang = Math.PI * (0.06 + 0.88 * s); // her left shoulder round the back to her right
       const rx = 0.2 + 0.3 * t, rz = 0.12 + 0.12 * t;
