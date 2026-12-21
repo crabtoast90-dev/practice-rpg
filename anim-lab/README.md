@@ -241,4 +241,7 @@ Same Stage 2 fit of the Tripo Studio knight, same model, cape and texture; no ne
 - The twitch that reads worst is in the weapon hand: measure the right wrist and the blade first.
 
 ## Verdict (user look score 1-5, smoothed attack viewed close)
-Pending.
+**3.1, same as before.** "It is not meaningfully different from the original Test 4 - fitted. The motion is good, but the hand is constantly flittering around extremely unnaturally, there is extremely clipping, and the blade is not positioned properly in her hand. All these problems remain."
+- Answer to this run's question: none of the 3.1 came back from this smoothing. The measured drop in wrist and head turning did not show on screen.
+- What still reads wrong: the hand still flutters (the arm's position shake was only lightly smoothed and is still about 20 mm per frame), heavy clipping, and the blade sits wrong in her hand (the page places the sword from the knuckles, and the left hand leaves the grip).
+- Lesson: numbers that track joint turning were not a good stand-in for what the eye sees; check twitch on the page in slow motion before asking for a score.
