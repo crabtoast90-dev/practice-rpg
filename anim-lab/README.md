@@ -189,4 +189,8 @@ Motion Lab's approach (track 2D joints in a two-view AI video, then match the bo
 - More outline passes can trade foot slide for a little overlap: check feet after each pass.
 
 ## Verdict (user look score 1-5, fitted attack viewed close)
-Pending.
+**3.1**, under the 4.0 pass. "The actual attack motion itself does look more natural and fluid, but there are several other aspects that look quite off and unsettling."
+- Better: the attack motion reads natural and fluid, the best motion of the four tests.
+- Worse: the Tripo Studio model's texture is poor; the cape moves oddly and clips; some limbs and extremities wiggle with small unnatural movements (frame-to-frame jitter from the fit).
+- Shippable only small or zoomed out, where the attack silhouette carries and the model detail and small movements don't show.
+- Next fixes, if pursued: smooth hands, feet and head harder (the jitter); a cape that collides with the body and flies out; a better-textured model.
