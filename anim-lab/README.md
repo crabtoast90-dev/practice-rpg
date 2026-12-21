@@ -27,3 +27,6 @@ One custom attack on the Practice 4 hero (the knight), made from one AI referenc
 - **B:** matches the video's key moments front and side; strong, readable chop. The black skirt still tears between the shins in the lunge; timing was matched by eye.
 
 Cost: about $3.52 of the $50 fal budget (Meshy $1.52, four drafts $1.00, 1080p final ≈ $1.00).
+
+## Verdict (user look scores 1-5)
+Stock 2.9, A fitted 1.7, B authored 1.8: "These are all pretty far off." Neither video method beat the stock library clip. Of the two, B is the one to keep; but at this quality the cheaper path is the stock library plus a cloth fix, and custom attacks need a hand animator or a better rig than an auto-rig with skinned cloth.
