@@ -20,7 +20,7 @@ For the **setup session** of a new project (session 0). Claude follows these ste
 8. **Feedback notes.** Fill in `getFeedbackState()` in `src/main.js` (below), then check the window in the screenshots.
 9. **Docs.** Fill `PLAN.md` with lanes and items (each pasteable alone into a fresh session, with files and a *Done when*), log the brief's calls in `DECISIONS.md`, start `RESEARCH.md` if the game copies a source game (or delete it), and read the kit's `docs/LESSONS.md`. If the look matters and the camera is fixed, read `docs/PAINTOVER.md`.
 10. **Deploy.** Commit, push to `main`. **(you)** If the first deploy fails with a Pages error: repo Settings → Pages → Source: **GitHub Actions**, then re-run the workflow. Then `npm run check -- --url=<live URL>` must pass too.
-11. **End the session** as `CLAUDE.md` says: fresh fun and look scores, "Anything annoy you this session?", the `LOG.md` row, `npm run log-time` last.
+11. **End the session** as `CLAUDE.md` says: a score only if the plan names one for this session, "Anything annoy you this session?", the `LOG.md` row, `npm run log-time` last.
 
 ## Feedback notes: filling in `getFeedbackState()`
 Every game has a small speech-bubble button (bottom left) and the N key. It pauses the game, grabs a screenshot, and offers quick reasons plus an optional note. The game tells it where it is through `getFeedbackState()` in `src/main.js`, which returns two things:
