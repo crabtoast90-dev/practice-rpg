@@ -1,0 +1,6 @@
+# big source files (re-downloadable from the fal URLs in the *.result.json files)
+*.glb
+*.fbx
+*.fbm/
+rig/
+rig3/

@@ -1,0 +1,175 @@
+{
+ "rigged_character_glb": {
+  "url": "https://v3b.fal.media/files/b/0ab74133/BrVqyrD3bEvDANlN9Xaif_rigged_character.glb",
+  "content_type": "model/gltf-binary",
+  "file_name": "rigged_character.glb",
+  "file_size": 6989528
+ },
+ "rigged_character_fbx": {
+  "url": "https://v3b.fal.media/files/b/0ab74133/HzN1TTVhQ7kyEXEGWrgQf_rigged_character.fbx",
+  "content_type": "application/vnd.autodesk.fbx",
+  "file_name": "rigged_character.fbx",
+  "file_size": 8753068
+ },
+ "basic_animations": {
+  "walking_glb": {
+   "url": "https://v3b.fal.media/files/b/0ab74133/F5T1B8H39HX4crwkYhdMs_walking.glb",
+   "content_type": "model/gltf-binary",
+   "file_name": "walking.glb",
+   "file_size": 7140416
+  },
+  "walking_fbx": {
+   "url": "https://v3b.fal.media/files/b/0ab74133/6fn2Z5xpwnqcthivwvBC2_walking.fbx",
+   "content_type": "application/vnd.autodesk.fbx",
+   "file_name": "walking.fbx",
+   "file_size": 8862076
+  },
+  "walking_armature_glb": {
+   "url": "https://v3b.fal.media/files/b/0ab74133/MgEczAu0k9GVNsJJmNtUO_walking_armature.glb",
+   "content_type": "model/gltf-binary",
+   "file_name": "walking_armature.glb",
+   "file_size": 254680
+  },
+  "running_glb": {
+   "url": "https://v3b.fal.media/files/b/0ab74133/IBAq0ZFvWn2RJJzP6LfJ9_running.glb",
+   "content_type": "model/gltf-binary",
+   "file_name": "running.glb",
+   "file_size": 7109712
+  },
+  "running_fbx": {
+   "url": "https://v3b.fal.media/files/b/0ab74133/XoAU_leIDgTVUm4Z5dgV1_running.fbx",
+   "content_type": "application/vnd.autodesk.fbx",
+   "file_name": "running.fbx",
+   "file_size": 8814812
+  },
+  "running_armature_glb": {
+   "url": "https://v3b.fal.media/files/b/0ab74133/EsC52EuPv0ZgbfDXv1nRw_running_armature.glb",
+   "content_type": "model/gltf-binary",
+   "file_name": "running_armature.glb",
+   "file_size": 223968
+  }
+ },
+ "animations": [
+  {
+   "action_id": 0,
+   "animation_glb": {
+    "url": "https://v3b.fal.media/files/b/0ab74134/bw3QZNoD0_MaYwZV8pphY_animation.glb",
+    "content_type": "model/gltf-binary",
+    "file_name": "animation.glb",
+    "file_size": 7369012
+   },
+   "animation_fbx": {
+    "url": "https://v3b.fal.media/files/b/0ab74134/XBqEreQ_NetTnizvp3Kxz_animation.fbx",
+    "content_type": "application/vnd.autodesk.fbx",
+    "file_name": "animation.fbx",
+    "file_size": 9075532
+   }
+  },
+  {
+   "action_id": 89,
+   "animation_glb": {
+    "url": "https://v3b.fal.media/files/b/0ab7413c/V-2EXS8PVzrjgzQfECgRu_animation.glb",
+    "content_type": "model/gltf-binary",
+    "file_name": "animation.glb",
+    "file_size": 7189056
+   },
+   "animation_fbx": {
+    "url": "https://v3b.fal.media/files/b/0ab7413d/ObNHJz107c0XLF60OWpUB_animation.fbx",
+    "content_type": "application/vnd.autodesk.fbx",
+    "file_name": "animation.fbx",
+    "file_size": 8899132
+   }
+  },
+  {
+   "action_id": 613,
+   "animation_glb": {
+    "url": "https://v3b.fal.media/files/b/0ab74135/QInLwrQJfJV7BKCX7S6Gw_animation.glb",
+    "content_type": "model/gltf-binary",
+    "file_name": "animation.glb",
+    "file_size": 7381836
+   },
+   "animation_fbx": {
+    "url": "https://v3b.fal.media/files/b/0ab74135/Q6Z5ESRGkI3jCt0c2aOXr_animation.fbx",
+    "content_type": "application/vnd.autodesk.fbx",
+    "file_name": "animation.fbx",
+    "file_size": 9098844
+   }
+  },
+  {
+   "action_id": 692,
+   "animation_glb": {
+    "url": "https://v3b.fal.media/files/b/0ab74137/olvJ60Vo-kD7lfE1t93G1_animation.glb",
+    "content_type": "model/gltf-binary",
+    "file_name": "animation.glb",
+    "file_size": 7150656
+   },
+   "animation_fbx": {
+    "url": "https://v3b.fal.media/files/b/0ab74138/94USGgqHNXAeGtCwMw1N4_animation.fbx",
+    "content_type": "application/vnd.autodesk.fbx",
+    "file_name": "animation.fbx",
+    "file_size": 8845436
+   }
+  },
+  {
+   "action_id": 657,
+   "animation_glb": {
+    "url": "https://v3b.fal.media/files/b/0ab74134/bGMIr-je7ancKWUD8kmfT_animation.glb",
+    "content_type": "model/gltf-binary",
+    "file_name": "animation.glb",
+    "file_size": 7122404
+   },
+   "animation_fbx": {
+    "url": "https://v3b.fal.media/files/b/0ab74134/fcfnX30SvwbJOdMF4g9Dx_animation.fbx",
+    "content_type": "application/vnd.autodesk.fbx",
+    "file_name": "animation.fbx",
+    "file_size": 8834476
+   }
+  },
+  {
+   "action_id": 631,
+   "animation_glb": {
+    "url": "https://v3b.fal.media/files/b/0ab7413e/qV1PldekVa6_1wIfkA-Cm_animation.glb",
+    "content_type": "model/gltf-binary",
+    "file_name": "animation.glb",
+    "file_size": 7104452
+   },
+   "animation_fbx": {
+    "url": "https://v3b.fal.media/files/b/0ab7413f/jNKjAgA_jRVMECN_WsNJ0_animation.fbx",
+    "content_type": "application/vnd.autodesk.fbx",
+    "file_name": "animation.fbx",
+    "file_size": 8807276
+   }
+  },
+  {
+   "action_id": 219,
+   "animation_glb": {
+    "url": "https://v3b.fal.media/files/b/0ab7413e/VY3vlfkMJm6v2j51jH5jc_animation.glb",
+    "content_type": "model/gltf-binary",
+    "file_name": "animation.glb",
+    "file_size": 7176232
+   },
+   "animation_fbx": {
+    "url": "https://v3b.fal.media/files/b/0ab7413e/VpznfiQjiUv19zUqzw_aX_animation.fbx",
+    "content_type": "application/vnd.autodesk.fbx",
+    "file_name": "animation.fbx",
+    "file_size": 8876044
+   }
+  },
+  {
+   "action_id": 97,
+   "animation_glb": {
+    "url": "https://v3b.fal.media/files/b/0ab74139/EiSkgKCoXgZqVZIf543q3_animation.glb",
+    "content_type": "model/gltf-binary",
+    "file_name": "animation.glb",
+    "file_size": 7304616
+   },
+   "animation_fbx": {
+    "url": "https://v3b.fal.media/files/b/0ab7413a/RG0szHtZ4pTHW298Y1FCT_animation.fbx",
+    "content_type": "application/vnd.autodesk.fbx",
+    "file_name": "animation.fbx",
+    "file_size": 9024828
+   }
+  }
+ ],
+ "rig_task_id": "01a29662-63d0-7117-a94e-18efd39ff38d"
+}

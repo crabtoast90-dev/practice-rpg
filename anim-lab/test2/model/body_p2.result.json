@@ -1,0 +1,31 @@
+{
+ "model_mesh": {
+  "url": "https://v3b.fal.media/files/b/0ab74107/aFRmX3DfQPoLxPcSvmCwW_model.fbx",
+  "content_type": "application/vnd.autodesk.fbx",
+  "file_name": "model.fbx",
+  "file_size": 13766284
+ },
+ "model_urls": {
+  "glb": null,
+  "fbx": {
+   "url": "https://v3b.fal.media/files/b/0ab74107/aFRmX3DfQPoLxPcSvmCwW_model.fbx",
+   "content_type": "application/vnd.autodesk.fbx",
+   "file_name": "model.fbx",
+   "file_size": 13766284
+  },
+  "base_model": null,
+  "pbr_model": {
+   "url": "https://v3b.fal.media/files/b/0ab74107/aFRmX3DfQPoLxPcSvmCwW_model.fbx",
+   "content_type": "application/vnd.autodesk.fbx",
+   "file_name": "model.fbx",
+   "file_size": 13766284
+  }
+ },
+ "rendered_image": {
+  "url": "https://v3b.fal.media/files/b/0ab74107/zd3lhExTw0qa2lY36hap-_preview.png",
+  "content_type": "image/png",
+  "file_name": "preview.png",
+  "file_size": 56382
+ },
+ "task_id": "60d4b6c3-93af-4be5-b180-d4da907dac10"
+}

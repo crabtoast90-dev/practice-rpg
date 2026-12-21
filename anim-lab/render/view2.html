@@ -1,0 +1,29 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>body{margin:0;background:#1a1f33}canvas{display:block}</style></head><body>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const q=new URLSearchParams(location.search);const W=+q.get('w')||600,H=+q.get('h')||800;
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(W,H);R.outputColorSpace=THREE.SRGBColorSpace;R.shadowMap.enabled=true;document.body.appendChild(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x1a1f33);
+scene.add(new THREE.HemisphereLight(0xdfe6ff,0x3a3028,1.4));
+const sun=new THREE.DirectionalLight(0xfff0dd,2.4);sun.position.set(3,6,5);sun.castShadow=true;scene.add(sun);
+const rim=new THREE.DirectionalLight(0x8fb0ff,1.2);rim.position.set(-4,3,-5);scene.add(rim);
+const grid=new THREE.GridHelper(4,20,0x667,0x445);scene.add(grid);
+const g=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync(q.get('m')||'../page/knight2.glb');
+const root=g.scene;scene.add(root);root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+const mixer=new THREE.AnimationMixer(root);let act=null;
+const cam=new THREE.PerspectiveCamera(30,W/H,0.05,50);
+const V={front:[0,1,4.2,0.9],back:[0,1,-4.2,0.9],side:[4.2,1,0,0.9],left:[-4.2,1,0,0.9],q:[3,1.3,3,0.9],face:[0,1.55,0.9,1.52],low:[1.6,0.25,1.6,0.3],handR:[-0.9,1.0,0.9,1.0]};
+const bone=n=>root.getObjectByName(n.startsWith('mixamorig')||n==='headfront'?n:'mixamorig'+n);
+window.__v={clips:g.animations.map(a=>a.name+':'+a.duration.toFixed(2)),
+ root,THREE,bone,mixer,
+ set(clip,t,view,extra){if(act)act.stop();if(clip){const c=g.animations.find(a=>a.name===clip);act=mixer.clipAction(c);act.reset().play();mixer.setTime(t)}
+  root.updateMatrixWorld(true);const v=V[view]||view;let tx=0,tz=0;if(extra?.follow){const p=new THREE.Vector3();bone(extra.follow).getWorldPosition(p);tx=p.x;tz=p.z;}
+  cam.position.set(v[0]+tx,v[1],v[2]+tz);cam.lookAt(tx,v[3],tz);if(view==='face'){const p=new THREE.Vector3();bone('Head').getWorldPosition(p);cam.position.set(p.x,p.y+0.05,p.z+0.8);cam.lookAt(p.x,p.y+0.05,p.z)}
+  cam.fov=extra?.fov||30;cam.updateProjectionMatrix();R.render(scene,cam);return R.domElement.toDataURL('image/png')},
+ pos(names){root.updateMatrixWorld(true);const o={};for(const n of names){const p=new THREE.Vector3();bone(n).getWorldPosition(p);o[n]=[+p.x.toFixed(4),+p.y.toFixed(4),+p.z.toFixed(4)]}return o},
+ bbox(){const b=new THREE.Box3().setFromObject(root,true);return [b.min.toArray(),b.max.toArray()]}};
+window.__ready=true;
+</script></body></html>

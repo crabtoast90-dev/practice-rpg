@@ -11,7 +11,7 @@ auth = {'Authorization': f'Key {os.environ["FAL_KEY"]}'} if os.environ.get('FAL_
 def inline(v):
     if isinstance(v, str) and v.startswith('file:'):
         p = v[5:]
-        return f'data:{mimetypes.guess_type(p)[0]};base64,' + base64.b64encode(open(p, 'rb').read()).decode()
+        return f'data:{(mimetypes.guess_type(p)[0] or ('model/gltf-binary' if p.endswith('.glb') else 'application/octet-stream'))};base64,' + base64.b64encode(open(p, 'rb').read()).decode()
     if isinstance(v, list):
         return [inline(x) for x in v]
     if isinstance(v, dict):

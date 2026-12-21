@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knight, built for the rig</title>
+<meta name="claude:search" content="Animation test 2: the armoured knight rebuilt the 'designed for the rig' way, a clean body model with a standard skeleton, library idle, walk, run and slash clips, a sword on a hand socket and a skirt, ribbons and cape that move on their own. Orbit camera, close view, replay buttons, and test 1's stock clip alongside.">
+<style>
+:root{--bg:#111522;--glow:#2b3256;--panel:#0a0c18c7;--text:#f2ead8;--accent:#f4d58d;--line:#c79a4a;--on:#1a1408;--r:6px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--glow),var(--bg));color:var(--text);font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+header{display:flex;flex-wrap:wrap;gap:8px 24px;align-items:end;justify-content:space-between;padding:16px 16px 8px;max-width:1400px;margin:auto}
+h1{font:700 clamp(26px,4vw,40px)/1.05 Georgia,serif;margin:0;color:var(--accent);text-shadow:0 2px 0 #4a2c10}
+header p{margin:4px 0 0;max-width:70ch;opacity:.85}
+a{color:var(--accent)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar span{font-size:13px;opacity:.7;margin-right:2px}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px 14px;min-height:44px;cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--accent);outline:none}
+button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
+button:disabled{opacity:.4;cursor:default}
+main{max-width:1400px;margin:auto;padding:0 16px 24px}
+.controls{display:flex;flex-direction:column;gap:8px;margin-bottom:10px}
+#stage{position:relative;width:100%;aspect-ratio:16/8.5;max-height:78vh;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#1a1f33;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+.lbl{position:absolute;top:8px;font:700 14px Georgia,serif;color:var(--accent);text-shadow:0 1px 3px #000;pointer-events:none}
+#l1{left:12px}#l2{right:12px;text-align:right}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-size:16px}
+.notes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px 14px;font-size:14px}
+.card h2{margin:0 0 4px;font:700 18px/1.2 Georgia,serif;color:var(--accent)}
+.card ul{margin:4px 0;padding-left:18px}
+@media(max-width:760px){#stage{aspect-ratio:9/15;max-height:none}.notes{grid-template-columns:minmax(0,1fr)}#l2{top:auto;bottom:calc(33.3% + 8px)}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Knight, built for the rig</h1>
+ <p>Test 2. A body with no loose parts, a standard skeleton with fingers and library clips. The sword sits on a hand socket; the skirt, ribbons and cape are separate pieces that move on their own. Drag to orbit. Right: test 1's stock slash for comparison. <a href="index.html">Test 1 page</a></p></div>
+</header>
+<main>
+ <div class="controls">
+  <div class="bar" role="group" aria-label="Clip"><span>Clip</span>
+   <button data-clip="idle" aria-pressed="true">Idle</button><button data-clip="walk" aria-pressed="false">Walk</button><button data-clip="run" aria-pressed="false">Run</button><button data-clip="slash" aria-pressed="false">Library slash</button><button data-clip="chop" aria-pressed="false" disabled title="Step 7, after your scores">Custom chop (next)</button>
+   <button id="replay">Replay</button><button id="slow" aria-pressed="false">Slow ¼×</button></div>
+  <div class="bar" role="group" aria-label="Camera"><span>Camera</span>
+   <button data-view="q" aria-pressed="true">Three-quarter</button><button data-view="front" aria-pressed="false">Front</button><button data-view="side" aria-pressed="false">Side</button><button data-view="back" aria-pressed="false">Back</button><button data-view="close" aria-pressed="false">Close</button></div>
+  <div class="bar" role="group" aria-label="Cloth tests"><span>Cloth test</span>
+   <button id="t-stop">Run, then stop</button><button id="t-turn">Run, then turn round</button><button id="t-lunge">Lunge (slash)</button></div>
+ </div>
+ <div id="stage"><div id="load">Loading the knight…</div><div class="lbl" id="l1">Test 2 · new knight</div><div class="lbl" id="l2">Test 1 · stock slash</div></div>
+ <div class="notes">
+  <div class="card"><h2>What is what</h2><ul>
+   <li>Body: one clean mesh (25k quads) from the body-only front picture.</li>
+   <li>Skeleton: standard 65-bone humanoid with fingers; clips from the same library.</li>
+   <li>Sword: separate rigid piece, held by the right hand; fingers close round the grip.</li>
+   <li>Skirt, gold ribbons, cape: cloth pinned at the waist and shoulders, swinging on its own and pushed out by the hips, legs and back.</li>
+  </ul></div>
+  <div class="card"><h2>How to look</h2><ul>
+   <li>Walk and run play on the spot; the floor moves under her so the feet stay planted.</li>
+   <li>Close shows the face and hands; drag to orbit in any view.</li>
+   <li>The cloth tests run a run-and-stop, a quick turn and a deep lunge.</li>
+  </ul></div>
+ </div>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {clothFix} from './clothfix.js';
+import {knightCloth, makeSwordSocket} from './gear2.js';
+{
+const TEST = new URLSearchParams(location.search).has('test');
+// clip name in the file, floor speed (m/s, measured from the planted foot), loop
+const CLIPS = {
+ idle:{src:'stance',speed:0,loop:true,carry:0,label:'Combat stance (library)'},
+ walk:{src:'walk',speed:0.75,loop:true,carry:1,label:'Casual walk, in place (library)'},
+ run:{src:'run',speed:2.31,loop:true,carry:1,label:'Fast run, in place (library)'},
+ slash:{src:'slash',speed:0,loop:false,carry:0,label:'Right-hand sword slash (library)'},
+};
+const stage=document.getElementById('stage');
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:TEST});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x1a1f33);
+scene.add(new THREE.HemisphereLight(0xdfe6ff,0x3a3028,1.3));
+const sun=new THREE.DirectionalLight(0xfff0dd,2.4);sun.position.set(3,6,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.02;Object.assign(sun.shadow.camera,{left:-5,right:5,top:3,bottom:-1});scene.add(sun);
+const rim=new THREE.DirectionalLight(0x8fb0ff,1.1);rim.position.set(-4,3,-5);scene.add(rim);
+const X2=3.2; // test 1 knight stands to the side, shown in its own viewport
+// treadmill floor: a tiled stone-like grid that scrolls under the walk and run
+const ftex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');g.fillStyle='#2a2b36';g.fillRect(0,0,256,256);g.strokeStyle='#3d3f52';g.lineWidth=4;g.strokeRect(0,0,256,256);g.strokeStyle='#33354a';g.lineWidth=2;g.beginPath();g.moveTo(128,0);g.lineTo(128,256);g.moveTo(0,128);g.lineTo(256,128);g.stroke();const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(6,6);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t})();
+const floor=new THREE.Mesh(new THREE.CircleGeometry(3,64),new THREE.MeshStandardMaterial({map:ftex,roughness:1}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+const disc=new THREE.Mesh(new THREE.CircleGeometry(1.1,48),new THREE.MeshStandardMaterial({color:0x2b2a33,roughness:1}));disc.rotation.x=-Math.PI/2;disc.position.x=X2;disc.receiveShadow=true;scene.add(disc);
+
+const L=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);const tl=new THREE.TextureLoader();
+const tex=s=>{const t=tl.load(s);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const [g2,sw,g1,stockJ]=await Promise.all([L.loadAsync('knight2.glb'),L.loadAsync('sword2.glb'),L.loadAsync('knight.glb'),fetch('clips/stock.json').then(r=>r.json())]);
+document.getElementById('load').remove();stage.appendChild(R.domElement);
+
+// --- the new knight ---
+const k2=g2.scene;scene.add(k2);k2.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
+const facing=new THREE.Group();scene.add(facing); // turns the whole knight for the turn test
+facing.add(k2);
+const hipsName='mixamorigHips';
+// recentre each clip's hips to the stance's average (the stance clip arrives shifted 44 cm sideways), and close loops
+const clipOf=n=>g2.animations.find(a=>a.name===n);
+function meanHips(c){const t=c.tracks.find(t=>t.name===hipsName+'.position');const v=t.values;let x=0,z=0,n=v.length/3;for(let i=0;i<v.length;i+=3){x+=v[i];z+=v[i+2]}return [x/n,z/n,t]}
+const ref=meanHips(clipOf('idle')); // plain idle: its hips sit over the feet
+for(const c of g2.animations){const [x,z,t]=meanHips(c);for(let i=0;i<t.values.length;i+=3){t.values[i]+=ref[0]-x;t.values[i+2]+=ref[1]-z}}
+function fixLoop(c){for(const t of c.tracks){const n=t.getValueSize(),v=t.values,tm=t.times;const t0=tm[0];for(let i=0;i<tm.length;i++)tm[i]-=t0;const last=tm[tm.length-1],dt=tm.length>1?tm[1]-tm[0]:1/30;const nt=new Float32Array(tm.length+1);nt.set(tm);nt[tm.length]=last+dt;const nv=new Float32Array(v.length+n);nv.set(v);nv.set(v.subarray(0,n),v.length);t.times=nt;t.values=nv}c.resetDuration();return c}
+const mixer=new THREE.AnimationMixer(k2);
+const acts={};for(const [k,c] of Object.entries(CLIPS)){let clip=clipOf(c.src).clone();if(c.loop)clip=fixLoop(clip);const a=mixer.clipAction(clip);if(!c.loop){a.setLoop(THREE.LoopOnce);a.clampWhenFinished=true}acts[k]=a}
+// sword on the right hand
+const socket=makeSwordSocket(k2);
+const sword=sw.scene;sword.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+const swordPivot=new THREE.Group();swordPivot.matrixAutoUpdate=false;swordPivot.add(sword);scene.add(swordPivot);
+sword.rotation.y=Math.PI/2; // the guard runs along the knuckles, the edges point forward and back
+// cloth
+const T={skirt:tex('tex2/skirt.jpg'),cape:tex('tex2/cape.png'),ribbon:tex('tex2/ribbon.jpg')};T.skirt.wrapS=THREE.RepeatWrapping;
+const cloth=knightCloth(k2,T);
+{const Mb=new THREE.Matrix4();cloth.colliders.add((p,q)=>{socket.frame(Mb);p.setFromMatrixPosition(Mb);const y=new THREE.Vector3().setFromMatrixColumn(Mb,1);p.addScaledVector(y,0.12);q.copy(p).addScaledVector(y,0.6)},0.025)}for(const m of cloth.meshes)scene.add(m);
+cloth.parts.at(-1).mesh.material.alphaTest=0.5;cloth.parts.at(-1).mesh.material.color.set(0xf3f0ea);
+
+// --- test 1's knight, stock clip ---
+const k1=g1.scene;clothFix(k1,{r0:0.06,r1:0.16,toHips:1});k1.position.x=X2;scene.add(k1);k1.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+const m1=new THREE.AnimationMixer(k1);const a1=m1.clipAction(THREE.AnimationClip.parse(stockJ.clip));a1.setLoop(THREE.LoopOnce);a1.clampWhenFinished=true;
+
+// --- state ---
+let followHead=false,cur=null,speed=1,floorSpeed=0,floorTarget=0,turnT=-1,turnFrom=0,stockT=0,script=null;
+function play(name,fade=0.3){const next=acts[name];document.querySelectorAll('[data-clip]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.clip===name));
+ if(cur&&cur!==next){next.reset().setEffectiveWeight(1).play();cur.crossFadeTo(next,fade,false)}else{next.reset().play()}
+ cur=next;cur.name=name;floorTarget=CLIPS[name].speed;stockT=0;a1.reset().play();}
+function settle(sec){for(let i=0;i<sec*120;i++){mixer.update(1/120);socket.pose();k2.updateMatrixWorld(true);cloth.advance(1/120)}}
+const views={q:[-2.6,1.45,3.4,0.95],front:[0,1.1,4.4,0.95],side:[-4.4,1.1,0,0.95],back:[0,1.3,-4.4,0.95],close:[-0.55,1.45,1.25,1.25]};
+const cam=new THREE.PerspectiveCamera(30,1,0.05,60);const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=0.6;ctl.maxDistance=8;
+function doFollow(){const p=new THREE.Vector3();k2.getObjectByName('mixamorigHead').getWorldPosition(p);p.y-=0.12;const d=p.clone().sub(ctl.target);ctl.target.add(d);cam.position.add(d)}
+function setView(v){followHead=v==='close';const p=views[v];cam.position.set(p[0],p[1],p[2]);ctl.target.set(0,p[3],0);ctl.update();document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v))}
+setView('q');
+const cam1=new THREE.PerspectiveCamera(30,1,0.05,60);
+document.querySelectorAll('[data-clip]').forEach(b=>b.onclick=()=>{script=null;play(b.dataset.clip)});
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));
+document.getElementById('replay').onclick=()=>{script=null;play(cur.name,0.15)};
+document.getElementById('slow').onclick=e=>{speed=speed===1?0.25:1;e.target.setAttribute('aria-pressed',speed!==1)};
+// cloth tests: timed scripts
+const scripts={
+ stop:[[0,'idle'],[0.6,'run'],[2.6,'idle']],
+ turn:[[0,'run'],[1.6,'turn'],[3.6,'idle']],
+ lunge:[[0,'idle'],[0.5,'slash']],
+};
+function runScript(n){script={steps:scripts[n].slice(),t:0}}
+document.getElementById('t-stop').onclick=()=>runScript('stop');document.getElementById('t-turn').onclick=()=>runScript('turn');document.getElementById('t-lunge').onclick=()=>runScript('lunge');
+
+// --- one tick (also used by the test hooks) ---
+const carryDir=new THREE.Vector3(),fwd=new THREE.Vector3(),wind=new THREE.Vector3(),M=new THREE.Matrix4();let floorOff=0;
+function tick(dt){
+ if(script){script.t+=dt;while(script.steps.length&&script.steps[0][0]<=script.t){const s=script.steps.shift()[1];if(s==='turn'){turnT=0;turnFrom=facing.rotation.y}else play(s)}if(!script.steps.length)script=null}
+ if(followHead)doFollow();
+ if(turnT>=0){turnT+=dt;const k=Math.min(1,turnT/0.35);facing.rotation.y=turnFrom+Math.PI*(k*k*(3-2*k));if(k>=1)turnT=-1}
+ mixer.update(dt);socket.pose();
+ // blade forward and down while walking or running (those clips are made for empty hands)
+ let cw=0;for(const [k,a] of Object.entries(acts))cw+=a.getEffectiveWeight()*(CLIPS[k].carry||0);
+ k2.updateMatrixWorld(true);carryDir.set(-0.45,-0.8,0.8).applyAxisAngle(THREE.Object3D.DEFAULT_UP,facing.rotation.y);socket.carry(Math.min(1,cw),carryDir);
+ floorSpeed+=(floorTarget-floorSpeed)*Math.min(1,dt*6);
+ // the floor moves backwards under her at her speed; the air comes at her from the front
+ fwd.set(0,0,1).applyAxisAngle(THREE.Object3D.DEFAULT_UP,facing.rotation.y);
+ floorOff+=floorSpeed*dt;ftex.offset.set(fwd.x*floorOff,-fwd.z*floorOff); // 1 tile = 1 m
+ wind.copy(fwd).multiplyScalar(-floorSpeed);cloth.setWind(wind);
+ k2.updateMatrixWorld(true);facing.updateMatrixWorld(true);
+ cloth.advance(dt);cloth.draw();
+ swordPivot.matrix.copy(socket.frame(M));swordPivot.matrixWorldNeedsUpdate=true;
+ m1.update(dt);stockT+=dt;if(stockT>a1.getClip().duration+1.2){stockT=0;a1.reset().play()}
+}
+const clock=new THREE.Clock();
+function resize(){R.setSize(stage.clientWidth,stage.clientHeight,false)}new ResizeObserver(resize).observe(stage);resize();
+function render(){
+ const w=stage.clientWidth,h=stage.clientHeight,narrow=w<h;R.setScissorTest(true);
+ // main view
+ const W1=narrow?w:w*0.68,H1=narrow?h*0.667:h;R.setViewport(0,h-H1,W1,H1);R.setScissor(0,h-H1,W1,H1);
+ k1.visible=disc.visible=false;k2.visible=swordPivot.visible=floor.visible=true;cloth.meshes.forEach(m=>m.visible=true);
+ cam.aspect=W1/H1;cam.updateProjectionMatrix();R.render(scene,cam);
+ // test 1 view, same camera angle
+ const W2=narrow?w:w-W1,H2=narrow?h-H1:h;R.setViewport(narrow?0:W1,0,W2,H2);R.setScissor(narrow?0:W1,0,W2,H2);
+ k1.visible=disc.visible=true;k2.visible=swordPivot.visible=floor.visible=false;cloth.meshes.forEach(m=>m.visible=false);
+ cam1.position.copy(cam.position).sub(ctl.target);cam1.position.setLength(Math.max(3.2,cam1.position.length()));cam1.position.add(new THREE.Vector3(X2,0.95,0));cam1.lookAt(X2,0.9,0);cam1.aspect=W2/H2;cam1.updateProjectionMatrix();R.render(scene,cam1);
+}
+play('idle');settle(1.5);
+if(!TEST)R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),0.05)*speed;tick(dt);ctl.update();render()});
+// test hooks: __lab2.run(name, seconds) restarts a clip from scratch and steps it; view(); shot()
+window.__lab2={
+ clips:Object.keys(CLIPS),
+ run(name,sec,{script:sc}={}){mixer.stopAllAction();cur=null;floorSpeed=0;facing.rotation.y=0;turnT=-1;script=null;play('idle',0);settle(1);
+   if(sc)runScript(sc);else play(name,0);if(name&&CLIPS[name])floorSpeed=CLIPS[name].speed;
+   const n=Math.round(sec*120);for(let i=0;i<n;i++)tick(1/120);ctl.update();render();return {t:sec,clip:cur?.name}},
+ view(v,dist){if(v==='hand'){const p=new THREE.Vector3();k2.getObjectByName('mixamorigRightHand').getWorldPosition(p);ctl.target.copy(p);cam.position.copy(p).add(new THREE.Vector3(-0.35,0.15,0.5));ctl.update();render();return}setView(v);if(v==='close')doFollow();if(dist){const d=cam.position.clone().sub(ctl.target).setLength(dist);cam.position.copy(ctl.target).add(d)}ctl.update();render()},
+ frame(){ctl.update();render();return R.domElement.toDataURL('image/png')},
+ bone:n=>{const p=new THREE.Vector3();k2.getObjectByName('mixamorig'+n).getWorldPosition(p);return p.toArray().map(x=>+x.toFixed(4))},
+ clothY:()=>cloth.parts.map(p=>{let mn=9,mx=-9;for(const q of p.p){mn=Math.min(mn,q.y);mx=Math.max(mx,q.y)}return [+mn.toFixed(3),+mx.toFixed(3)]}),
+ socket, cam, ctl, THREE, k2, cloth,
+};
+window.__ready=true;
+}
+</script>
+</body>
+</html>
