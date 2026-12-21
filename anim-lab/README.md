@@ -33,7 +33,7 @@ Stock 2.9, A fitted 1.7, B authored 1.8: "These are all pretty far off." Neither
 
 ---
 
-# Test 2: one character built "designed for the rig" (2026-12-21, in progress)
+# Test 2: one character built "designed for the rig" (2026-12-21)
 
 Same knight, rebuilt with Meng To's recipe (github.com/MengTo/Skills, game-development: character-turnaround-sheet, image-to-rigged-character, character-rig, video-to-animations): a body with no loose parts, gear and cloth as separate pieces, a standard skeleton with library clips, cloth that moves on its own.
 
@@ -64,3 +64,18 @@ Same knight, rebuilt with Meng To's recipe (github.com/MengTo/Skills, game-devel
 - Cloth: hangs and swings through run-then-stop and the lunge without tearing; skirt opens at the slit in wide stances.
 - First bad frames found and fixed: cloth flung up on a hard cut (speed cap), skirt waist like a shelf (hip contact too wide), skirt showing through the cape on a turn (skirt shape for the cape, more iterations), blade pushing the skirt into a box (blade carried outward).
 - Still visible: for one or two frames of the 180° whip turn a few specks of skirt show through the cape; the library idle used is a fighting stance (the plain idle turns round to look behind her).
+
+## Verdict (user look scores 1-5)
+Model's raw look **2.8**, movement set and animation (library idle, walk, run and slash, with cloth) **2.2**: "definitely an improvement but still pretty far off". Pass needed 4.0 and the stop gate was 3.5, so the recipe did not transfer: the custom chop (step 7) was not made, and nothing more was spent.
+
+- What improved over test 1: no torn cloth, clean hands and face, feet that hold the ground (2-3 cm slide against 18.6 cm), cloth that swings and settles.
+- What the recipe can't fix: the motion is generic library motion (a boxer-like fighting stance, an empty-handed walk and run with a sword bolted on by a wrist layer); the auto-generated model and texture still read as "AI asset" close up; cloth in code is simple panels.
+- Cost: $4.35 of the $46.48 left at the start ($42.13 left). About 40 Claude minutes.
+- A second hero the same way: about $3 (pictures $0.45, body $1.20, rig and 5 clips $0.80, one prop $0.40), $4-5 with a retry; about 30-40 Claude minutes, since the cloth, sword socket, page and checks are reusable. Expect the same look scores.
+
+## Playbook lines
+- Model from a body-only A-pose picture (hair tied up, no skirt, cape or weapon); gear and cloth as separate pieces. This removed cloth tearing and cost little ($0.43 of pictures).
+- Before any auto-rig, turn the mesh to face +Z, feet at y=0, real height. Tripo's FBX faces +X and Meshy rigs a side-facing mesh wrongly; facing front also unlocked Meshy's Mixamo skeleton with fingers.
+- Tripo's rig and presets are not on fal; Meshy rigging/multi-animation is ($0.20 + $0.12 per clip, `_inplace` clip ids 600-696).
+- Library locomotion is made for empty hands: a weapon needs its own carry layer or armed clips.
+- Look ceiling with generated model + library clips + code cloth: about 2.8 for the model and 2.2 for motion. Getting to 4.0 needs a hand-made or hand-cleaned model and hand-authored or mocap motion, not a better auto pipeline.
