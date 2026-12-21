@@ -1,0 +1,8 @@
+<!doctype html><script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const g=await new GLTFLoader().loadAsync(new URLSearchParams(location.search).get('m'));g.scene.updateMatrixWorld(true);
+const out={};g.scene.traverse(o=>{if(o.isBone){const p=o.getWorldPosition(new THREE.Vector3());const q=o.getWorldQuaternion(new THREE.Quaternion());out[o.name]={p:p.toArray().map(v=>+v.toFixed(4)),q:q.toArray().map(v=>+v.toFixed(3)),parent:o.parent.name}}});
+let root=[];g.scene.traverse(o=>{if(!o.isBone&&o.children.some(c=>c.isBone))root.push({name:o.name,s:o.scale.toArray(),q:o.quaternion.toArray(),p:o.position.toArray()})});
+window.__out=JSON.stringify({bones:out,root,anim:g.animations.map(a=>({n:a.name,tracks:a.tracks.slice(0,6).map(t=>[t.name,Array.from(t.values.slice(0,4)).map(v=>+v.toFixed(3))])}))});
+</script>

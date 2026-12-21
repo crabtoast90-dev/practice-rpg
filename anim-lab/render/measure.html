@@ -1,0 +1,19 @@
+<!doctype html><script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const P=new URLSearchParams(location.search);const g=await new GLTFLoader().loadAsync(P.get('m'));
+const out={};
+for(const c of P.getAll('clip')){const j=await (await fetch(c)).json();const clip=THREE.AnimationClip.parse(j.clip);
+ const root=g.scene;const mixer=new THREE.AnimationMixer(root);const a=mixer.clipAction(clip);a.play();
+ const B=n=>root.getObjectByName('mixamorig'+n);const hz=60,N=Math.round(clip.duration*hz);const hand=[],feet={Left:[],Right:[]};
+ for(let i=0;i<=N;i++){mixer.setTime(i/hz);root.updateMatrixWorld(true);hand.push(B('RightHand').getWorldPosition(new THREE.Vector3()));
+  for(const s of ['Left','Right'])feet[s].push(B(s+'ToeBase').getWorldPosition(new THREE.Vector3()));}
+ const sp=hand.map((p,i)=>i?p.distanceTo(hand[i-1])*hz:0);let im=sp.indexOf(Math.max(...sp));let ih=im;while(ih<N&&sp[ih]>0.4*sp[im])ih++;
+ // sliding: total horizontal travel of each toe while it is within 3 cm of its lowest height and moving slower than 0.5 m/s
+ const slide={};for(const s in feet){const f=feet[s];const lo=Math.min(...f.map(p=>p.y));let d=0,planted=0;
+  for(let i=1;i<=N;i++){const h=Math.hypot(f[i].x-f[i-1].x,f[i].z-f[i-1].z);if(f[i].y<lo+0.03&&f[i-1].y<lo+0.03&&h*hz<0.5){d+=h;planted++}}slide[s]={cm:+(d*100).toFixed(1),plantedFrames:planted}}
+ const st=mixer.setTime(0);root.updateMatrixWorld(true);
+ out[c]={duration:clip.duration,peakSpeed:+sp[im].toFixed(2),peakAt:+(im/hz).toFixed(3),hitAt:+(ih/hz).toFixed(3),handAtHit:hand[ih].toArray().map(v=>+v.toFixed(3)),slide};
+ a.stop();mixer.uncacheRoot(root);}
+window.__out=JSON.stringify(out,null,1);
+</script>

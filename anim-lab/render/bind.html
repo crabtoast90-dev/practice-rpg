@@ -1,0 +1,8 @@
+<!doctype html><script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+const g=await new GLTFLoader().loadAsync('work/rigged_character_glb.glb');g.scene.updateMatrixWorld(true);let o=[];
+g.scene.traverse(m=>{if(m.isSkinnedMesh){o.push('bindMatrix '+m.bindMatrix.elements.map(v=>v.toFixed(2)).join(','));m.skeleton.bones.forEach((b,i)=>{const bp=new THREE.Vector3().setFromMatrixPosition(m.skeleton.boneInverses[i].clone().invert());const wp=b.getWorldPosition(new THREE.Vector3());if(bp.distanceTo(wp)>0.005)o.push(b.name+' bind '+bp.toArray().map(v=>v.toFixed(3))+' rest '+wp.toArray().map(v=>v.toFixed(3)))})}});
+const box=new THREE.Box3();g.scene.traverse(m=>{if(m.isSkinnedMesh){m.geometry.computeBoundingBox();o.push('geom box '+JSON.stringify(m.geometry.boundingBox))}});
+window.__out=o.join('\n');
+</script>

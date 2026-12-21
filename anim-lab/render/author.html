@@ -1,0 +1,24 @@
+<!doctype html><script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {RigPose,bake} from './rigpose.js';
+const P=new URLSearchParams(location.search);
+const g=await new GLTFLoader().loadAsync(P.get('m'));const spec=await (await fetch(P.get('keys'))).json();
+const R=new RigPose(g.scene);const rw=R.restW;
+const def={hips:[0,0,0],hipsRot:[0,0,0],spine:[0,0,0],head:[0,0,0],
+ LFoot:rw.LeftFoot.p.toArray(),RFoot:rw.RightFoot.p.toArray(),LHand:rw.LeftHand.p.toArray(),RHand:rw.RightHand.p.toArray(),
+ LPole:[0.5,0,-1],RPole:[-0.5,0,-1],LKnee:[0.15,0,1],RKnee:[-0.15,0,1]};
+const keys=spec.keys.map(k=>({...def,...k}));
+const E={lin:t=>t,in:t=>t*t*t,out:t=>1-(1-t)**3,inout:t=>t*t*(3-2*t)};
+function at(f){let i=keys.findIndex(k=>k.f>=f);if(i<=0)return keys[Math.max(i,0)];const a=keys[i-1],b=keys[i];const t=E[b.ease||'inout']((f-a.f)/(b.f-a.f));
+ const o={};for(const k in def){o[k]=a[k].map((v,j)=>v+(b[k][j]-v)*t)}return o}
+const V=a=>new THREE.Vector3(...a);
+function pose(s){R.reset();R.hips(V(s.hips),R.euler(...s.hipsRot));R.spine(R.euler(...s.spine));R.worldRot('Head',R.euler(...s.head));
+ R.ik('LeftUpLeg','LeftLeg','LeftFoot',V(s.LFoot),V(s.LKnee));R.footFlat('LeftFoot');
+ R.ik('RightUpLeg','RightLeg','RightFoot',V(s.RFoot),V(s.RKnee));R.footFlat('RightFoot');
+ R.ik('LeftArm','LeftForeArm','LeftHand',V(s.LHand),V(s.LPole));R.ik('RightArm','RightForeArm','RightHand',V(s.RHand),V(s.RPole));}
+const frames=[];const err=[];
+for(let f=0;f<spec.frames;f++){const s=at(f);pose(s);frames.push(R.sampleTracks());
+ err.push(Math.max(R.wp('LeftFoot').distanceTo(V(s.LFoot)),R.wp('RightFoot').distanceTo(V(s.RFoot)),R.wp('RightHand').distanceTo(V(s.RHand))));}
+const clip=bake('authored',frames,spec.fps);
+window.__out=JSON.stringify({clip:THREE.AnimationClip.toJSON(clip),maxErr:Math.max(...err),hit:spec.hit});
+</script>

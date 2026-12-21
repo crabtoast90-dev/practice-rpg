@@ -1,0 +1,35 @@
+<!doctype html><script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type="module">
+// Method A transfer: Mira's fitted motion -> our Meshy rig. Everything is taken relative to video frame 0, which is our rest pose.
+import * as THREE from 'three';import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {RigPose,bake} from './rigpose.js';
+const P=new URLSearchParams(location.search);
+const g=await new GLTFLoader().loadAsync(P.get('m'));const M=await (await fetch(P.get('motion'))).json();
+const R=new RigPose(g.scene);const rw=R.restW;const ix=n=>M.names.indexOf(n);const V=a=>new THREE.Vector3(...a);
+const mpos=(t,n)=>V(M.pos[t][ix(n)]);
+const mq=(t,n)=>{const e=M.G[t][ix(n)];const m=new THREE.Matrix4().set(e[0],e[1],e[2],0,e[3],e[4],e[5],0,e[6],e[7],e[8],0,0,0,0,1);return new THREE.Quaternion().setFromRotationMatrix(m)};
+const scale=rw.Hips.p.y/mpos(0,'Hips').y;
+const d0=(t,n)=>mq(t,n).multiply(mq(0,n).invert()); // world rotation since frame 0
+const lock=P.get('lock')?JSON.parse(P.get('lock')):null; // [[side,first,last],...] feet to pin
+const frames=[];const T=M.pos.length;const log=[];
+for(let t=0;t<T;t++){R.reset();
+ R.hips(mpos(t,'Hips').sub(mpos(0,'Hips')).multiplyScalar(scale),d0(t,'Hips'));
+ for(const n of ['Spine','Spine1','Spine2','Neck','Head','LeftShoulder','RightShoulder']) R.setWorldQuat(n,d0(t,n).multiply(rw[n].q.clone()));
+ for(const s of ['Left','Right']){
+   // arms: point each bone the way Mira's does
+   R.aim(s+'Arm',s+'ForeArm',mpos(t,s+'ForeArm').sub(mpos(t,s+'Arm')));R.aim(s+'ForeArm',s+'Hand',mpos(t,s+'Hand').sub(mpos(t,s+'ForeArm')));
+   R.setWorldQuat(s+'Hand',d0(t,s+'Hand').multiply(rw[s+'Hand'].q.clone()));
+   // legs: ankle target from Mira's ankle travel since frame 0, knee direction from Mira's knee
+   const at=k=>rw[s+'Foot'].p.clone().add(mpos(k,s+'Foot').sub(mpos(0,s+'Foot')).multiplyScalar(scale));
+   let f=t,tgt=at(t);
+   if(lock)for(const [ls,a,b] of lock){if(ls!==s)continue;
+     if(t>=a&&t<=b){f=a;tgt=at(a)} // pinned: hold the ankle where it landed
+     else if(t>b&&t<=b+5){tgt=at(a).lerp(at(t),(t-b)/6)}} // ease out of the pin over 5 frames, no snap
+   const mid=mpos(t,s+'UpLeg').add(mpos(t,s+'Foot')).multiplyScalar(.5);const pole=mpos(t,s+'Leg').sub(mid);
+   R.ik(s+'UpLeg',s+'Leg',s+'Foot',tgt,pole.lengthSq()>1e-6?pole:V([0,0,1]));
+   R.setWorldQuat(s+'Foot',d0(f,s+'Foot').multiply(rw[s+'Foot'].q.clone()));
+ }
+ frames.push(R.sampleTracks());
+ log.push(['Left','Right'].map(s=>R.wp(s+'Foot').toArray().map(v=>+v.toFixed(4))));
+}
+window.__out=JSON.stringify({clip:THREE.AnimationClip.toJSON(bake('fitted',frames,M.fps)),scale,feet:log});
+</script>

@@ -1,0 +1,37 @@
+<!doctype html><html><body style="margin:0;background:#c8c8c8">
+<script type="importmap">{"imports":{"three":"./three/build/three.module.js","three/addons/":"./three/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';import {clothFix} from './clothfix.js';
+const P=new URLSearchParams(location.search);
+const W=+P.get('w')||800,H=+P.get('h')||1000;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});r.setSize(W,H);r.setPixelRatio(1);document.body.appendChild(r.domElement);
+r.outputColorSpace=THREE.SRGBColorSpace;
+const sc=new THREE.Scene();sc.background=new THREE.Color(P.get('bg')||'#c8c8c8');
+sc.add(new THREE.HemisphereLight(0xffffff,0x888888,1.6));const d=new THREE.DirectionalLight(0xffffff,1.6);d.position.set(1,3,4);sc.add(d);
+const cam=P.get('ortho')?new THREE.OrthographicCamera(-1,1,1,-1,0.01,100):new THREE.PerspectiveCamera(+P.get('fov')||25,W/H,0.01,100);
+const g=await new GLTFLoader().loadAsync(P.get('m'));const root=g.scene;sc.add(root);
+root.traverse(o=>{if(o.isSkinnedMesh)o.frustumCulled=false});if(P.get('cloth'))window.__cloth=clothFix(root,{r0:+(P.get('r0')||0.06),r1:+(P.get('r1')||0.16),toHips:+(P.get('th')||1)});
+const mixer=new THREE.AnimationMixer(root);let act=null;
+let clip=g.animations[0];if(P.get('clip')){const j=await (await fetch(P.get('clip'))).json();clip=THREE.AnimationClip.parse(j.clip||j);}
+if(clip&&P.get('anim')!=='0'){act=mixer.clipAction(clip);act.play();}
+
+const bones=[];root.traverse(o=>{if(o.isBone)bones.push(o)});
+const sticks=[];
+if(P.get('skel')){root.traverse(o=>{if(o.isMesh)o.visible=false});
+ const mat=new THREE.MeshStandardMaterial({color:0x3355aa});
+ for(const b of bones){if(b.parent&&b.parent.isBone){const m=new THREE.Mesh(new THREE.CylinderGeometry(0.012,0.012,1,6),mat);sc.add(m);sticks.push([b,m]);}}
+ const box=new THREE.Box3();window.__skelbox=()=>{box.makeEmpty();for(const b of bones)box.expandByPoint(b.getWorldPosition(new THREE.Vector3()));return box};}
+const upd=()=>{for(const [b,m] of sticks){const a=b.parent.getWorldPosition(new THREE.Vector3()),c=b.getWorldPosition(new THREE.Vector3());m.position.copy(a).add(c).multiplyScalar(0.5);m.scale.set(1,a.distanceTo(c)||1e-4,1);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),c.clone().sub(a).normalize());}};
+window.__clip=g.animations.map(a=>[a.name,a.duration]);
+window.__seek=t=>{if(act){mixer.setTime(t)};root.updateMatrixWorld(true);};
+window.__shot=(view,zoom,ty)=>{ // view: 'front','side','back','q'
+  root.updateMatrixWorld(true);upd();const b=window.__skelbox?window.__skelbox().clone().expandByScalar(0.1):new THREE.Box3().setFromObject(root,true);const c=b.getCenter(new THREE.Vector3());const s=b.getSize(new THREE.Vector3());
+  const h=(s.y*1.1)/(zoom||1);const tgt=new THREE.Vector3(c.x,ty!=null?b.min.y+ty*s.y:c.y,c.z);
+  const dir={front:[0,0,1],side:[1,0,0],back:[0,0,-1],left:[-1,0,0],q:[0.7,0.15,0.7]}[view];
+  const dist=h/2/Math.tan(THREE.MathUtils.degToRad((cam.fov||25)/2));
+  if(cam.isOrthographicCamera){cam.top=h/2;cam.bottom=-h/2;cam.left=-h/2*W/H;cam.right=h/2*W/H;cam.updateProjectionMatrix();}
+  cam.position.copy(tgt).add(new THREE.Vector3(...dir).normalize().multiplyScalar(cam.isOrthographicCamera?10:dist));cam.lookAt(tgt);
+  r.render(sc,cam);return r.domElement.toDataURL('image/png');};
+window.__ready=true;
+</script></body></html>

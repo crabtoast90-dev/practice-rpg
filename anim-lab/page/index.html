@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knight attack, three ways</title>
+<meta name="claude:search" content="A 3D animation comparison: the same armoured knight plays three attack clips side by side, a stock library slash, a clip fitted from an AI video, and a clip hand-authored from the same video. Each has a replay button, a timeline with its hit frame, and front, side and three-quarter cameras.">
+<style>
+:root{--bg:#111522;--glow:#2b3256;--panel:#0a0c18c7;--text:#f2ead8;--accent:#f4d58d;--line:#c79a4a;--bad:#e0584a;--on:#1a1408;--r:6px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--glow),var(--bg));color:var(--text);font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding:16px 16px 8px;max-width:1400px;margin:auto}
+h1{font:700 clamp(26px,4vw,40px)/1.05 Georgia,serif;margin:0;color:var(--accent);text-shadow:0 2px 0 #4a2c10}
+header p{margin:4px 0 0;max-width:60ch;opacity:.85}
+.bar{display:flex;flex-wrap:wrap;gap:8px}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px 14px;min-height:44px;cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--accent);outline:none}
+button[aria-pressed=true],button.primary{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
+main{max-width:1400px;margin:auto;padding:0 16px 24px}
+#stage{position:relative;width:100%;aspect-ratio:16/8.5;max-height:78vh;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#1a1f33}
+#stage canvas{display:block;width:100%;height:100%}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.card h2{margin:0;font:700 20px/1.2 Georgia,serif;color:var(--accent)}
+.card p{margin:6px 0 10px;font-size:14px;opacity:.85}
+.tl{position:relative;height:14px;background:#2a1a1a;border-radius:7px;margin:10px 0 6px;overflow:hidden}
+.tl i{position:absolute;inset:0 auto 0 0;width:0;background:var(--line)}
+.tl b{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--bad)}
+.facts{font:12px ui-monospace,monospace;opacity:.8}
+.hit .tl b{box-shadow:0 0 12px 4px var(--bad)}
+.lbl{position:absolute;top:8px;transform:translateX(-50%);font:700 14px Georgia,serif;color:var(--accent);text-shadow:0 1px 3px #000;pointer-events:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-size:16px}
+@media(max-width:760px){#stage{aspect-ratio:9/16;max-height:none}.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Knight attack, three ways</h1>
+ <p>Same knight, same rig. Left: a stock slash from Meshy's library. Middle: fitted from an AI video by Motion Lab and transferred. Right: hand-authored from the same video's key frames. The red tick is the hit frame.</p></div>
+ <div class="bar" role="group" aria-label="Camera">
+  <button id="v-front" aria-pressed="false">Front</button><button id="v-side" aria-pressed="false">Side</button><button id="v-q" aria-pressed="true">Three-quarter</button>
+  <button id="sp" aria-pressed="false">Slow ¼×</button><button id="all" class="primary">Replay all</button>
+ </div>
+</header>
+<main>
+ <div id="stage"><div id="load">Loading the knight…</div></div>
+ <div class="cols" id="cols"></div>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import {clothFix} from './clothfix.js';
+{
+const CLIPS=[
+ {id:'stock',name:'Stock',file:'clips/stock.json',note:'Meshy library "Right Hand Sword Slash", as delivered.',fade:0.2},
+ {id:'fitted',name:'A · Fitted',file:'clips/fitted.json',note:'Motion Lab fit of both video panels on its Mira template, then transferred to our rig.',fade:0},
+ {id:'authored',name:'B · Authored',file:'clips/authored.json',note:'Poses written straight onto our rig from the video key frames. No fitting, no transfer.',fade:0}];
+const stage=document.getElementById('stage');
+const R=new THREE.WebGLRenderer({antialias:true});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x1a1f33);
+scene.add(new THREE.HemisphereLight(0xdfe6ff,0x3a3028,1.4));
+const sun=new THREE.DirectionalLight(0xfff0dd,2.4);sun.position.set(3,6,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-6,right:6,top:4,bottom:-1});scene.add(sun);
+const rim=new THREE.DirectionalLight(0x8fb0ff,1.2);rim.position.set(-4,3,-5);scene.add(rim);
+const GAP=4;
+const loader=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+const [gltf,...clipJson]=await Promise.all([loader.loadAsync('knight.glb'),...CLIPS.map(c=>fetch(c.file).then(r=>r.json()))]);
+clothFix(gltf.scene,{r0:0.06,r1:0.16,toHips:1}); // once: the three clones share this geometry
+document.getElementById('load').remove();stage.appendChild(R.domElement);
+let speed=1;const units=CLIPS.map((c,i)=>{
+ const root=SkeletonUtils.clone(gltf.scene);root.position.x=(i-1)*GAP;scene.add(root);
+ root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});
+ const disc=new THREE.Mesh(new THREE.CircleGeometry(1.1,48),new THREE.MeshStandardMaterial({color:0x2b2a33,roughness:1}));disc.rotation.x=-Math.PI/2;disc.position.x=root.position.x;disc.receiveShadow=true;scene.add(disc);
+ const j=clipJson[i];const clip=THREE.AnimationClip.parse(j.clip);
+ const mixer=new THREE.AnimationMixer(root);const act=mixer.clipAction(clip);act.setLoop(THREE.LoopOnce);act.clampWhenFinished=true;
+ const ring=new THREE.Mesh(new THREE.RingGeometry(0.06,0.09,32),new THREE.MeshBasicMaterial({color:0xe0584a,transparent:true,opacity:0,side:THREE.DoubleSide,depthTest:false}));scene.add(ring);
+ const hand=root.getObjectByName('mixamorigRightHand');
+ return {...c,root,disc,mixer,act,clip,hit:j.hit,ring,hand,t:-1,flash:0};
+});
+document.getElementById('cols').innerHTML=units.map(u=>`<div class="card" id="c-${u.id}"><h2>${u.name}</h2><p>${u.note}</p>
+ <div class="tl"><i></i><b style="left:${(u.hit/u.clip.duration*100).toFixed(1)}%"></b></div>
+ <div class="facts">${u.clip.duration.toFixed(2)} s · hit at ${u.hit.toFixed(2)} s</div><button style="margin-top:8px" data-id="${u.id}">Replay ${u.name}</button></div>`).join('');
+function play(u){u.act.stop();u.act.reset();u.act.fadeIn(u.fade||0.001);u.act.play();u.t=0;u.fired=false}
+function back(u){u.act.fadeOut(0.25);setTimeout(()=>{if(u.t<0)u.act.stop()},300)}
+document.getElementById('cols').addEventListener('click',e=>{const id=e.target.dataset?.id;if(id)play(units.find(u=>u.id===id))});
+document.getElementById('all').onclick=()=>units.forEach(play);
+document.getElementById('sp').onclick=e=>{speed=speed===1?0.25:1;e.target.setAttribute('aria-pressed',speed!==1)};
+const views={front:[0,1.05,6],side:[-6,1.05,0],q:[-4.2,1.5,4.3]};let view='q';
+for(const v in views)document.getElementById('v-'+v).onclick=()=>{view=v;for(const k in views)document.getElementById('v-'+k).setAttribute('aria-pressed',k===v)};
+const cam=new THREE.PerspectiveCamera(24,1,0.1,100);
+function resize(){const w=stage.clientWidth,h=stage.clientHeight;R.setSize(w,h,false)}new ResizeObserver(resize).observe(stage);resize();
+const clock=new THREE.Clock();
+const tmp=new THREE.Vector3();
+R.setAnimationLoop(()=>{
+ const dt=Math.min(clock.getDelta(),0.05)*speed;const w=stage.clientWidth,h=stage.clientHeight;const narrow=w<h;
+ R.setScissorTest(true);
+ units.forEach((u,i)=>{
+  u.mixer.update(dt);
+  if(u.t>=0){u.t+=dt;const card=document.getElementById('c-'+u.id);card.querySelector('.tl i').style.width=Math.min(100,u.t/u.clip.duration*100)+'%';
+   if(!u.fired&&u.t>=u.hit){u.fired=true;u.flash=1;card.classList.add('hit');setTimeout(()=>card.classList.remove('hit'),400)}
+   if(u.t>=u.clip.duration+0.4){u.t=-1;back(u)}}
+  u.flash=Math.max(0,u.flash-dt*2.5);u.hand.getWorldPosition(tmp);u.ring.position.copy(tmp);u.ring.quaternion.copy(cam.quaternion);u.ring.scale.setScalar(1+(1-u.flash)*3);u.ring.material.opacity=u.flash;
+  // one viewport per knight: side by side on wide screens, stacked on narrow ones
+  const vw=narrow?w:w/3,vh=narrow?h/3:h,x=narrow?0:i*vw,y=narrow?h-(i+1)*vh:0;
+  units.forEach(o=>{const on=o===u;o.root.visible=o.disc.visible=o.ring.visible=on});
+  R.setViewport(x,y,vw,vh);R.setScissor(x,y,vw,vh);
+  const p=views[view],c=u.root.position;const dist=1;cam.aspect=vw/vh;
+  cam.fov=narrow?26:24;cam.position.set(c.x+p[0]*dist,p[1],c.z+p[2]*dist);cam.lookAt(c.x,0.88,c.z);cam.updateProjectionMatrix();
+  R.render(scene,cam);
+ });
+});
+units.forEach(play);
+window.__lab={units:units.map(u=>({id:u.id,d:u.clip.duration,hit:u.hit})),seek:(t)=>{units.forEach(u=>{u.t=-2;u.act.stop();u.act.reset();u.act.setEffectiveWeight(1);u.act.play();u.mixer.setTime(Math.min(t,u.clip.duration-1e-3))});speed=0},view:v=>{view=v}};
+}
+</script>
+</body>
+</html>

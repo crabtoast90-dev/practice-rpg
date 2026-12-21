@@ -41,3 +41,4 @@ One dated line per decision the user makes. Lines marked *(my call)* are technic
 - 2026-10-18: Party target set: auto-battle wins about **70%** of fights ("70% winrate on auto is fine"); BALANCE.md accepts 65-75% (`targets.autoWinRate` in `src/party/data.js`).
 - 2026-10-18: Party tuning set **A** chosen: skeleton ATK ×1.5 (Bone Minion 300→450, Bone Warrior 420→630, Bone Caster 380→570, Bone Stalker 460→690). Auto win rate 100% → 72%.
 - 2026-10-18: Build a reusable game kit (starter, CC0 asset library, PAINTOVER and LESSONS docs). It lives in `game-kit/` on `main` (user: merge it "so other games/sessions won't have trouble finding it"); the game build ignores it.
+- 2026-12-21: Anim lab: Meshy 7.1 knight model approved ("quite good, I'd be very happy with this quality for most games"); stock slash poses judged poor (unnatural, limb and cloth clipping).
