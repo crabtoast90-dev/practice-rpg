@@ -126,4 +126,18 @@ Same knight, now with Tripo for the model, the skeleton and the clips (Meng To's
 - Laptop and phone: no console errors; three views side by side on laptop, knights over spider on phone.
 
 ## Verdict (user look scores 1-5)
-Pending.
+Model **3.2** ("the texture looks pretty bad"), movement set **3.3** ("some of them are fine like running, but the more complex motions look pretty far off"), spider **3.7** ("walk looks ok, though the motion of the ends of the legs/feet is a bit weird"). Pass needed 4.0 and the gate for the custom chop was 3.5, so the chop was not made.
+
+- Best scores of the three tests on every count (model 2.8 → 3.2, movement 2.2 → 3.3). Tripo's simple locomotion (run, walk) holds up; its complex moves (slash, hurt, fall) do not.
+- The spider scored highest, and its walk is code on Tripo's rig, not Tripo's preset (which is broken for eight legs). Next fix there: the foot tips (they are the IK end points; Meng To's notes add a short settle, an outward pole per leg and foot locks with 1-2 cm entry / 3-5 cm exit).
+- Texture: H3.5's detailed PBR texture is the weak part of the model; the geometry is good.
+- Cost: $2.77. A second hero this way: about $2.50-3 ($4 with a retry), about 30 Claude minutes now that the page and tools exist.
+
+## Playbook lines
+- Tripo end to end beats Tripo body + Meshy rig (model 3.2 vs 2.8, movement 3.3 vs 2.2) for about the same money; still under 4.0.
+- With Tripo, rig the model as Tripo made it (a turned copy fails its rig check); turn and scale it in the game.
+- Tripo rig v3.0 with `spec: mixamo` works with its presets and with Mixamo-ready code; fetch one preset per call, in place.
+- Tripo's newest rig has 11 biped presets with one attack ("hurt" is a sit-down loop, not a flinch); rig v1.0 has 90+.
+- Use multiview (front + back pictures) on H3.5: better back than front-only.
+- Tripo's creature presets are broken for spiders (one leg named "spine", most bones unnamed); multi-legged walks are code on Tripo's rig.
+- Generated motion is good enough for simple locomotion; attacks and reactions need hand-authored or mocap motion to reach 4.0.
