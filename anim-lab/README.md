@@ -226,7 +226,7 @@ Same Stage 2 fit of the Tripo Studio knight, same model, cape and texture; no ne
 - Head position barely moves (7 mm before and after): what remains comes from the hips and spine, which were left alone. Its turning, which reads as nodding, is down 6-12×.
 - Side overlap drops about 1 point because the blade now points forward as in the video, through a stretch of the video's outline the fit doesn't cover.
 - **Side effect seen on the page:** in the headless check the current clip and the moderate one fling the cape over her head around 2.9-3.3 s; the strong one keeps it down. The cape simulation was not changed; it reacts to the motion, and it may differ in real-time playback.
-- **Time:** about 15 min of hands-on work, about 8 min of machine waiting (installing the offline renderer about 2 min, page renders about 3 min, measuring about 3 min). The smoothing itself takes 2 s per version.
+- **Time:** 16 min in all: about 8 min of my working time and about 8 min of machine waiting (installing the offline renderer about 2 min, page renders about 3 min, measuring about 3 min). The smoothing itself takes 2 s per version.
 
 ## Note: faster fits next time (not done)
 - The outline passes are most of the fit's hour: each re-renders the model and compares outlines at the full 960×1080 per panel. Running them at half size (480×540), and only the last pass at full size, should cut each pass about 3-4×. Joint tracking can stay at 1080p.
