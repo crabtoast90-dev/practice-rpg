@@ -1,0 +1,50 @@
+contacts [['Left', 0, 13], ['Left', 22, 56], ['Left', 104, 120], ['Right', 0, 50], ['Right', 64, 94], ['Right', 110, 120]]
+warm start 420.8 s
+stage J 449.6 s cost 85751.6
+joints only: front 80.2%  side 75.1%
+Traceback (most recent call last):
+  File "/home/user/practice-rpg/anim-lab/test4/tools/solve4.py", line 290, in <module>
+    if __name__=='__main__':main()
+                            ~~~~^^
+  File "/home/user/practice-rpg/anim-lab/test4/tools/solve4.py", line 284, in main
+    th=stage_S(m,sil,xy,cf,contacts,th,passes=cfg.get('passes',5),log=log)
+  File "/home/user/practice-rpg/anim-lab/test4/tools/solve4.py", line 247, in stage_S
+    f=build_problem(m,T,xy,cf,contacts,extra=silhouette_term(m,pairs,T),w=dict(kp=0.6))
+  File "/home/user/practice-rpg/anim-lab/test4/tools/solve4.py", line 98, in build_problem
+    w=dict(kp=1.0,sig_px=2.5,acc=0.02,vel=0.08,prior=1.0,lim=0.08,foot=0.004,floor=0.005,**(w or {}))
+TypeError: dict() got multiple values for keyword argument 'kp'
+contacts [['Left', 0, 13], ['Left', 22, 56], ['Left', 104, 120], ['Right', 0, 50], ['Right', 64, 94], ['Right', 110, 120]]
+joints only: front 87.3%  side 82.0%
+  pass 1: front 89.3%  side 84.0%
+  pass 2: front 89.7%  side 84.5%
+  pass 3: front 89.9%  side 84.9%
+  pass 4: front 90.1%  side 85.2%
+silhouettes: front 90.1%  side 85.2%  (615 s)
+contacts [['Left', 0, 13], ['Left', 22, 56], ['Left', 104, 120], ['Right', 0, 50], ['Right', 64, 94], ['Right', 110, 120]]
+joints only: front 90.1%  side 85.2%
+  pass 1: front 92.3%  side 88.1%
+  pass 2: front 92.4%  side 88.2%
+  pass 3: front 92.4%  side 88.3%
+silhouettes: front 92.4%  side 88.3%  (494 s)
+contacts [['Left', 0, 13], ['Left', 22, 56], ['Left', 66, 94], ['Left', 106, 120], ['Right', 0, 55], ['Right', 64, 94], ['Right', 110, 120]]
+joints only: front 92.4%  side 88.3%
+  pass 1: front 92.4%  side 88.3%
+  pass 2: front 92.6%  side 88.7%
+  pass 3: front 93.1%  side 89.5%
+silhouettes: front 93.1%  side 89.5%  (777 s)
+contacts [['Left', 0, 13], ['Left', 22, 56], ['Left', 66, 94], ['Left', 106, 120], ['Right', 0, 55], ['Right', 64, 94], ['Right', 110, 120]]
+joints only: front 93.1%  side 89.5%
+  pass 1: front 93.2%  side 89.6%
+  pass 2: front 93.4%  side 89.9%
+silhouettes: front 93.4%  side 89.9%  (452 s)
+contacts [['Left', 0, 13], ['Left', 22, 56], ['Left', 66, 94], ['Left', 106, 120], ['Right', 0, 55], ['Right', 64, 94], ['Right', 110, 120]]
+planted-foot points ignored 193
+joints only: front 93.4%  side 89.9%
+  pass 1: front 93.4%  side 90.0%
+  pass 2: front 93.7%  side 90.5%
+silhouettes: front 93.7%  side 90.5%  (484 s)
+contacts [['Left', 0, 13], ['Left', 22, 56], ['Left', 66, 94], ['Left', 106, 120], ['Right', 0, 55], ['Right', 64, 94], ['Right', 110, 120]]
+planted-foot points ignored 193
+joints only: front 93.7%  side 90.4%
+  pass 1: front 93.7%  side 90.5%
+silhouettes: front 93.7%  side 90.5%  (227 s)

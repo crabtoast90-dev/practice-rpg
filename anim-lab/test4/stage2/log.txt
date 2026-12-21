@@ -1,0 +1,10 @@
+contacts [['Left', 0, 120], ['Right', 0, 50], ['Right', 60, 92], ['Right', 104, 120]]
+planted-foot points ignored 123
+warm start 0.0 s
+stage J 61.5 s cost 8157.8
+joints only: front 87.5%  side 68.2%
+  pass 1: front 90.0%  side 74.5%
+  pass 2: front 91.4%  side 77.0%
+  pass 3: front 92.1%  side 78.1%
+  pass 4: front 92.4%  side 78.4%
+silhouettes: front 92.4%  side 78.4%  (2422 s)

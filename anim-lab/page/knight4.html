@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knight attack fitted on her own rig</title>
+<meta name="claude:search" content="Animation test 4: an AI reference video of an armoured knight's two-handed overhead sword chop, fitted directly onto the knight's own skeleton, shown beside test 1's fitted clip, test 2's library slash and the reference video, with replay buttons, an orbit camera and a close view.">
+<style>
+:root{--bg:#111522;--glow:#2b3256;--panel:#0a0c18c7;--text:#f2ead8;--accent:#f4d58d;--line:#c79a4a;--bad:#e0584a;--on:#1a1408;--r:6px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--glow),var(--bg));color:var(--text);font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;padding:16px 16px 8px;max-width:1500px;margin:auto}
+h1{font:700 clamp(26px,4vw,40px)/1.05 Georgia,serif;margin:0;color:var(--accent);text-shadow:0 2px 0 #4a2c10}
+header p{margin:4px 0 0;max-width:70ch;opacity:.85}
+a{color:var(--accent)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar span{font-size:13px;opacity:.7}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:8px 14px;min-height:44px;cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--accent);outline:none}
+button[aria-pressed=true],button.primary{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
+main{max-width:1500px;margin:auto;padding:0 16px 24px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,300px);gap:12px}
+#stage{position:relative;width:100%;aspect-ratio:16/8;max-height:74vh;min-height:420px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#1a1f33;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+.ref{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.ref video{width:100%;border-radius:6px;background:#ccc}
+.ref h2{margin:0;font:700 18px Georgia,serif;color:var(--accent)}
+.ref p{margin:0;font-size:13px;opacity:.8}
+.cols{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+.card h2{margin:0;font:700 18px/1.2 Georgia,serif;color:var(--accent)}
+.card p{margin:6px 0 10px;font-size:13px;opacity:.85}
+.tl{position:relative;height:12px;background:#2a1a1a;border-radius:6px;margin:8px 0 6px;overflow:hidden}
+.tl i{position:absolute;inset:0 auto 0 0;width:0;background:var(--line)}
+.tl b{position:absolute;top:-2px;bottom:-2px;width:3px;background:var(--bad)}
+.facts{font:12px ui-monospace,monospace;opacity:.8}
+.hit .tl b{box-shadow:0 0 12px 4px var(--bad)}
+.lbl{position:absolute;top:8px;font:700 13px Georgia,serif;color:var(--accent);text-shadow:0 1px 3px #000;pointer-events:none;transform:translateX(-50%);white-space:nowrap}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-size:16px}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:repeat(2,minmax(0,1fr))}#stage{aspect-ratio:9/12}}
+@media(max-width:520px){.cols{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1>Fitted on her own rig</h1>
+ <p>Test 4. An AI video of the knight, front and side, fitted straight onto her own skeleton: 2D joints from both views, then her outline matched to the video's in both views, feet pinned, then cleanup. Red tick: hit frame. Drag to orbit. <a href="index.html">Test 1</a> · <a href="knight2.html">Test 2</a></p></div>
+ <div class="bar" role="group" aria-label="Camera"><span>Camera</span>
+  <button data-view="q" aria-pressed="true">Three-quarter</button><button data-view="front" aria-pressed="false">Front</button><button data-view="side" aria-pressed="false">Side</button><button data-view="close" aria-pressed="false">Close</button>
+  <button id="sp" aria-pressed="false">Slow ¼×</button><button id="all" class="primary">Replay all</button></div>
+</header>
+<main>
+ <div class="top">
+  <div id="stage"><div id="load">Loading the knights…</div></div>
+  <div class="ref"><h2>Reference video</h2><video id="vid" src="clips/test4_reference.mp4" muted playsinline controls preload="auto"></video>
+   <p>Kling 4.5, made from the knight rendered front and side. This is what the fit chases.</p><button id="vplay">Replay video</button></div>
+ </div>
+ <div class="cols" id="cols"></div>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import {clothFix} from './clothfix.js';
+import {knightCloth, makeSwordSocket} from './gear2.js';
+{
+const TEST=new URLSearchParams(location.search).has('test');
+const UNITS=[
+ {id:'fit4',name:'Test 4 · fitted',body:'k2',clip:'clips/test4_fitted.json',note:'This test. The reference video fitted straight onto test 2\'s knight\'s own skeleton; sword on her hand, skirt and cape simulated.'},
+ {id:'lib2',name:'Test 2 · library slash',body:'k2',lib:'slash',note:'Test 2\'s library "slash" on the same knight, as delivered.'},
+ {id:'fitA',name:'Test 1 · fitted (A)',body:'k1',clip:'clips/fitted.json',note:'Test 1\'s Method A: fitted on a template body, then transferred to the knight.'},
+ {id:'fit1',name:'Test 4 · stage 1 fit',body:'k1',clip:'clips/test4_stage1.json',note:'Stage 1 of this test: a re-made test 1 video fitted on test 1\'s knight\'s own rig, no transfer.'}];
+const stage=document.getElementById('stage');
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:TEST});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.outputColorSpace=THREE.SRGBColorSpace;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x1a1f33);
+scene.add(new THREE.HemisphereLight(0xdfe6ff,0x3a3028,1.4));
+const sun=new THREE.DirectionalLight(0xfff0dd,2.4);sun.position.set(3,6,5);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0004;sun.shadow.normalBias=0.02;Object.assign(sun.shadow.camera,{left:-9,right:9,top:4,bottom:-1});scene.add(sun);
+const rim=new THREE.DirectionalLight(0x8fb0ff,1.1);rim.position.set(-4,3,-5);scene.add(rim);
+const GAP=4;
+const L=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);const tl=new THREE.TextureLoader();
+const tex=async s=>{const t=await tl.loadAsync(s);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const [g2,sw,g1,...cj]=await Promise.all([L.loadAsync('knight2.glb'),L.loadAsync('sword2.glb'),L.loadAsync('knight.glb'),...UNITS.map(u=>u.clip?fetch(u.clip).then(r=>r.json()):null)]);
+const T={skirt:await tex('tex2/skirt.jpg'),cape:await tex('tex2/cape.png'),ribbon:await tex('tex2/ribbon.jpg')};T.skirt.wrapS=THREE.RepeatWrapping;
+clothFix(g1.scene,{r0:0.06,r1:0.16,toHips:1});
+document.getElementById('load').remove();stage.appendChild(R.domElement);
+// library clips of test 2: recentre the hips over the plain idle's (as on the test 2 page)
+const hipsName='mixamorigHips';
+function meanHips(c){const t=c.tracks.find(t=>t.name===hipsName+'.position');const v=t.values;let x=0,z=0,n=v.length/3;for(let i=0;i<v.length;i+=3){x+=v[i];z+=v[i+2]}return [x/n,z/n,t]}
+const ref=meanHips(g2.animations.find(a=>a.name==='idle'));
+let speed=1;const M=new THREE.Matrix4();
+const units=UNITS.map((u,i)=>{
+ const src=u.body==='k2'?g2.scene:g1.scene;const root=SkeletonUtils.clone(src);const holder=new THREE.Group();holder.add(root);scene.add(holder);
+ root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;o.frustumCulled=false}});
+ const disc=new THREE.Mesh(new THREE.CircleGeometry(1.2,48),new THREE.MeshStandardMaterial({color:0x2b2a33,roughness:1}));disc.rotation.x=-Math.PI/2;disc.receiveShadow=true;holder.add(disc);
+ let clip,hit;
+ if(u.lib){clip=g2.animations.find(a=>a.name===u.lib).clone();const [x,z,t]=meanHips(clip);for(let k=0;k<t.values.length;k+=3){t.values[k]+=ref[0]-x;t.values[k+2]+=ref[1]-z}hit=0.62;}
+ else{const j=cj[i];clip=THREE.AnimationClip.parse(j.clip);hit=j.hit;}
+ const mixer=new THREE.AnimationMixer(root);const act=mixer.clipAction(clip);act.setLoop(THREE.LoopOnce);act.clampWhenFinished=true;
+ const U={...u,holder,root,disc,mixer,act,clip,hit,t:-1,meshes:[disc]};U.hips=root.getObjectByName(hipsName);
+ root.traverse(o=>{if(o.isMesh)U.meshes.push(o)});
+ if(u.body==='k2'){
+  U.socket=makeSwordSocket(root);const s=sw.scene.clone();s.traverse(o=>{if(o.isMesh){o.castShadow=true;o.frustumCulled=false}});s.rotation.y=Math.PI/2;
+  U.pivot=new THREE.Group();U.pivot.matrixAutoUpdate=false;U.pivot.add(s);scene.add(U.pivot);U.meshes.push(U.pivot);
+  // the fitted clip carries her start pose (sword down at her side); the library clip carries its own
+  holder.updateMatrixWorld(true);U.cloth=knightCloth(root,T);U.cloth.parts.at(-1).mesh.material.alphaTest=0.5;U.cloth.parts.at(-1).mesh.material.color.set(0xf3f0ea);
+  for(const m of U.cloth.meshes){scene.add(m);U.meshes.push(m)}
+  U.cloth.advance(1/120);// cloth is built at the origin, then the knight moves into her slot
+  const Mb=new THREE.Matrix4();U.cloth.colliders.add((p,q)=>{U.socket.frame(Mb);p.setFromMatrixPosition(Mb);const y=new THREE.Vector3().setFromMatrixColumn(Mb,1);p.addScaledVector(y,0.12);q.copy(p).addScaledVector(y,0.6)},0.025);
+ }
+ holder.position.x=(i-1.5)*GAP;holder.updateMatrixWorld(true);
+ return U;
+});
+function tickUnit(u,dt){
+ u.mixer.update(dt);
+ if(u.socket){u.socket.pose();u.root.updateMatrixWorld(true);u.cloth.advance(dt);u.cloth.draw();u.pivot.matrix.copy(u.socket.frame(M));u.pivot.matrixWorldNeedsUpdate=true;}
+}
+document.getElementById('cols').innerHTML=units.map(u=>`<div class="card" id="c-${u.id}"><h2>${u.name}</h2><p>${u.note}</p>
+ <div class="tl"><i></i><b style="left:${(u.hit/u.clip.duration*100).toFixed(1)}%"></b></div>
+ <div class="facts">${u.clip.duration.toFixed(2)} s · hit at ${u.hit.toFixed(2)} s</div><button style="margin-top:8px" data-id="${u.id}">Replay</button></div>`).join('');
+const vid=document.getElementById('vid');
+function play(u){u.act.stop();u.act.reset();u.act.play();u.t=0;u.fired=false}
+function settle(u){u.act.stop();u.act.reset();u.act.play();u.mixer.setTime(0);if(u.cloth)for(let k=0;k<120;k++){u.socket.pose();u.root.updateMatrixWorld(true);u.cloth.advance(1/120)}}
+document.getElementById('cols').addEventListener('click',e=>{const id=e.target.dataset?.id;if(id)play(units.find(u=>u.id===id))});
+document.getElementById('all').onclick=()=>{units.forEach(play);vid.currentTime=0;vid.play()};
+document.getElementById('vplay').onclick=()=>{vid.currentTime=0;vid.play()};
+document.getElementById('sp').onclick=e=>{speed=speed===1?0.25:1;e.target.setAttribute('aria-pressed',speed!==1);vid.playbackRate=speed};
+// one orbit camera; each knight is drawn in its own viewport from the same offset
+const cam=new THREE.PerspectiveCamera(26,1,0.05,80);const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=0.7;ctl.maxDistance=9;
+const views={q:[-3.0,1.6,3.9,0.95],front:[0,1.1,4.9,0.95],side:[4.9,1.1,0,0.95],close:[-1.0,1.55,1.5,1.15]};
+let view='q';const hp=new THREE.Vector3();function setView(v){view=v;const p=views[v];cam.position.set(p[0],p[1],p[2]);ctl.target.set(0,p[3],0);ctl.update();document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.view===v))}
+document.querySelectorAll('[data-view]').forEach(b=>b.onclick=()=>setView(b.dataset.view));setView('q');
+const vc=new THREE.PerspectiveCamera(26,1,0.05,80);
+function resize(){R.setSize(stage.clientWidth,stage.clientHeight,false)}new ResizeObserver(resize).observe(stage);resize();
+function labels(){stage.querySelectorAll('.lbl').forEach(e=>e.remove())}
+function render(){
+ const w=stage.clientWidth,h=stage.clientHeight,narrow=w<h*1.1;R.setScissorTest(true);
+ const cols=narrow?2:4,rows=narrow?2:1,vw=w/cols,vh=h/rows;
+ units.forEach((u,i)=>{
+  const cx=i%cols,cy=Math.floor(i/cols),x=cx*vw,y=h-(cy+1)*vh;
+  units.forEach(o=>o.meshes.forEach(m=>m.visible=o===u));
+  R.setViewport(x,y,vw,vh);R.setScissor(x,y,vw,vh);
+  const off=cam.position.clone().sub(ctl.target);vc.position.copy(ctl.target).add(off).add(u.holder.position);{u.hips.getWorldPosition(hp);hp.sub(u.holder.position);vc.position.x+=hp.x;vc.position.z+=hp.z}vc.quaternion.copy(cam.quaternion);
+  vc.aspect=vw/vh;vc.fov=cam.fov*(narrow?1.15:1.25);vc.updateProjectionMatrix();R.render(scene,vc);
+  let lb=document.getElementById('lb-'+u.id);if(!lb){lb=document.createElement('div');lb.className='lbl';lb.id='lb-'+u.id;lb.textContent=u.name;stage.appendChild(lb)}
+  lb.style.left=((x+vw/2)/w*100)+'%';lb.style.top=(cy*vh+8)+'px';
+ });
+}
+function tick(dt){
+ for(const u of units){tickUnit(u,dt);
+  if(u.t>=0){u.t+=dt;const card=document.getElementById('c-'+u.id);card.querySelector('.tl i').style.width=Math.min(100,u.t/u.clip.duration*100)+'%';
+   if(!u.fired&&u.t>=u.hit){u.fired=true;card.classList.add('hit');setTimeout(()=>card.classList.remove('hit'),400)}
+   if(u.t>=u.clip.duration+0.6)u.t=-1}}
+}
+units.forEach(settle);
+const clock=new THREE.Clock();
+if(!TEST){units.forEach(play);R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),0.05)*speed;tick(dt);ctl.update();render()});}
+// test hooks: __lab4.seek(t) steps every clip from the start to t; view(v); frame()
+window.__lab4={units:units.map(u=>({id:u.id,d:u.clip.duration,hit:u.hit})),
+ seek(t){units.forEach(u=>{settle(u)});const n=Math.round(t*120);for(let k=0;k<n;k++)tick(1/120);ctl.update();render();return t},
+ cloth(){return units.filter(u=>u.cloth).map(u=>u.cloth.parts.map(p=>({n:p.p.length,first:[p.p[0].x,p.p[0].y,p.p[0].z].map(x=>+x.toFixed(3)),vis:p.mesh.visible,inScene:!!p.mesh.parent,cnt:p.mesh.geometry.attributes.position.count,pos0:Array.from(p.mesh.geometry.attributes.position.array.slice(0,3)).map(x=>+x.toFixed(3))})))},
+ view(v){setView(v);ctl.update();render()},frame(){render();return R.domElement.toDataURL('image/png')}};
+window.__ready=true;
+}
+</script>
+</body>
+</html>

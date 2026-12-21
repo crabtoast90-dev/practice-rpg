@@ -1,0 +1,45 @@
+<!doctype html><html><body style="margin:0;background:#d4d4d4">
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+// Stage 2 reference: test 2's knight (body, sword, cloth) in her bind pose, two orthographic panels, flat light grey.
+// Also exports the sword and settled cloth as world-space meshes for the solver: window.__gear()
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import {knightCloth, makeSwordSocket} from '/anim-lab/page/gear2.js';
+const Q=new URLSearchParams(location.search);
+const PW=+(Q.get('pw')||960),H=+(Q.get('h')||1080),S=+(Q.get('s')||500),CY=+(Q.get('cy')||1010),BG=Q.get('bg')||'#d4d4d4';
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setPixelRatio(1);R.setSize(PW*2,H);R.outputColorSpace=THREE.SRGBColorSpace;document.body.appendChild(R.domElement);
+const scene=new THREE.Scene();scene.background=new THREE.Color(BG);
+scene.add(new THREE.HemisphereLight(0xffffff,0x9a9a9a,1.5));
+const d1=new THREE.DirectionalLight(0xffffff,1.5);d1.position.set(2,4,5);scene.add(d1);
+const d2=new THREE.DirectionalLight(0xffffff,0.8);d2.position.set(-5,3,1);scene.add(d2);
+const L=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);const tl=new THREE.TextureLoader();
+const tex=async s=>{const t=await tl.loadAsync(s);t.colorSpace=THREE.SRGBColorSpace;return t};
+const [g2,sw]=await Promise.all([L.loadAsync('/anim-lab/page/knight2.glb'),L.loadAsync('/anim-lab/page/sword2.glb')]);
+const k2=g2.scene;scene.add(k2);k2.traverse(o=>{if(o.isMesh)o.frustumCulled=false});
+const socket=makeSwordSocket(k2);
+const sword=sw.scene;const pivot=new THREE.Group();pivot.matrixAutoUpdate=false;pivot.add(sword);scene.add(pivot);sword.rotation.y=Math.PI/2;
+const T={skirt:await tex('/anim-lab/page/tex2/skirt.jpg'),cape:await tex('/anim-lab/page/tex2/cape.png'),ribbon:await tex('/anim-lab/page/tex2/ribbon.jpg')};T.skirt.wrapS=THREE.RepeatWrapping;
+const cloth=knightCloth(k2,T);cloth.parts.at(-1).mesh.material.alphaTest=0.5;cloth.parts.at(-1).mesh.material.color.set(0xf3f0ea);for(const m of cloth.meshes)scene.add(m);
+const M=new THREE.Matrix4();
+const DIR=new THREE.Vector3(...(Q.get('dir')||'-0.12,-1,0.3').split(',').map(Number));
+function pose(){socket.pose();k2.updateMatrixWorld(true);socket.carry(1,DIR);pivot.matrix.copy(socket.frame(M));pivot.matrixWorldNeedsUpdate=true;}
+// settle the cloth in the bind pose (finger curl reapplied each step on top of the bind)
+const bind=[];k2.traverse(o=>{if(o.isBone)bind.push([o,o.quaternion.clone()])});
+for(let i=0;i<360;i++){for(const [b,q] of bind)b.quaternion.copy(q);pose();cloth.advance(1/120);}cloth.draw();
+const cams=[{yaw:0},{yaw:-90}].map(c=>{const a=THREE.MathUtils.degToRad(c.yaw);const cam=new THREE.OrthographicCamera(-PW/2/S,PW/2/S,CY/S,(CY-H)/S,0.01,50);
+ cam.position.set(Math.sin(a)*10,0,Math.cos(a)*10);cam.lookAt(0,0,0);return cam});
+function render(){R.setScissorTest(true);for(let v=0;v<2;v++){R.setViewport(v*PW,0,PW,H);R.setScissor(v*PW,0,PW,H);R.render(scene,cams[v]);}}
+render();
+window.__shot=()=>{render();return R.domElement.toDataURL('image/png')};
+window.__start=()=>{const h=k2.getObjectByName('mixamorigRightHand');return {RightHand:h.quaternion.toArray()}};
+window.__cams=()=>[0,1].map(v=>({yaw:[0,-90][v],s:S,cx:PW/2,cy:CY,panel:[v*PW,0,PW,H]}));
+window.__gear=()=>{const out=[];scene.updateMatrixWorld(true);
+ const add=(name,m,bone)=>{const g=m.geometry;const p=g.attributes.position;const v=new THREE.Vector3();const pos=[];for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).applyMatrix4(m.matrixWorld);pos.push(+v.x.toFixed(5),+v.y.toFixed(5),+v.z.toFixed(5))}
+  const idx=g.index?Array.from(g.index.array):[...Array(p.count).keys()];const uv=g.attributes.uv?Array.from(g.attributes.uv.array).map(x=>+x.toFixed(4)):null;out.push({name,bone,pos,idx,uv})};
+ sword.traverse(o=>{if(o.isMesh)add('sword',o,'RightHand')});
+ cloth.parts.forEach((p,i)=>add(['skirt','ribbon1','ribbon2','cape'][i],p.mesh,i===3?'Spine2':'Hips'));
+ return out};
+window.__ready=true;
+</script></body></html>
