@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Knight: idle, walk, attack on two bodies</title>
+<meta name="claude:search" content="Animation test 5: idle, walk and a two-handed overhead sword chop that returns to idle, on the generated knight (cleaned video fit, real cloth) and on a human-made KayKit knight, beside KayKit's own stock clips, with slow motion and battlefield and close-up cameras.">
+<style>
+:root{--bg:#111522;--glow:#2b3256;--panel:#0a0c18c7;--text:#f2ead8;--accent:#f4d58d;--line:#c79a4a;--on:#1a1408;--r:6px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--glow),var(--bg));color:var(--text);font:15px/1.5 system-ui,sans-serif;min-height:100vh}
+header{padding:14px 16px 6px;max-width:1500px;margin:auto}
+h1{font:700 clamp(24px,3.6vw,38px)/1.05 Georgia,serif;margin:0;color:var(--accent);text-shadow:0 2px 0 #4a2c10}
+header p{margin:4px 0 0;max-width:90ch;opacity:.85}
+.bars{display:flex;flex-wrap:wrap;gap:8px 18px;max-width:1500px;margin:auto;padding:6px 16px}
+.bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bar span{font-size:13px;opacity:.7;margin-right:2px}
+button{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:7px 12px;min-height:44px;cursor:pointer}
+button:hover,button:focus-visible{border-color:var(--accent);outline:none}
+button[aria-pressed=true]{background:var(--accent);color:var(--on);border-color:var(--accent);font-weight:700}
+main{max-width:1500px;margin:auto;padding:0 16px 24px}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,280px);gap:12px}
+#stage{position:relative;width:100%;aspect-ratio:16/8;max-height:76vh;min-height:420px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#1a1f33;touch-action:none}
+#stage canvas{display:block;width:100%;height:100%}
+.lbl{position:absolute;font:700 13px Georgia,serif;color:var(--accent);text-shadow:0 1px 3px #000;pointer-events:none;transform:translateX(-50%);white-space:nowrap}
+#clock{position:absolute;right:10px;bottom:8px;font:12px ui-monospace,monospace;opacity:.8;pointer-events:none}
+.ref{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
+.ref video{width:100%;border-radius:6px;background:#ccc}
+.ref h2,.card h2{margin:0;font:700 17px Georgia,serif;color:var(--accent)}
+.ref p,.card p{margin:0;font-size:13px;opacity:.85}
+.cols{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:12px}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-size:16px}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}.cols{grid-template-columns:minmax(0,1fr)}#stage{aspect-ratio:9/15;max-height:none}}
+</style>
+</head>
+<body>
+<header><h1>Idle, walk, attack · two bodies</h1>
+<p>A: the generated knight, her video-fitted attack rebuilt from clean key poses, feet locked, both hands on the grip, real cloth. B: KayKit's hand-made knight doing the same three moves. Stock: KayKit's own hand-made clips on the same KayKit knight. Drag to orbit.</p></header>
+<div class="bars">
+ <div class="bar" role="group" aria-label="Move"><span>Move</span><button data-mv="all" aria-pressed="true">All three</button><button data-mv="idle" aria-pressed="false">Idle</button><button data-mv="walk" aria-pressed="false">Walk</button><button data-mv="attack" aria-pressed="false">Attack</button></div>
+ <div class="bar" role="group" aria-label="Speed"><span>Speed</span><button data-sp="1" aria-pressed="true">1×</button><button data-sp="0.5" aria-pressed="false">½×</button><button data-sp="0.25" aria-pressed="false">¼×</button><button data-sp="0.1" aria-pressed="false">⅒×</button><button id="pause" aria-pressed="false">Pause</button><button id="step">Step</button></div>
+ <div class="bar" role="group" aria-label="Camera distance"><span>Camera</span><button data-dist="far" aria-pressed="true">Battlefield</button><button data-dist="close" aria-pressed="false">Close-up</button></div>
+ <div class="bar" role="group" aria-label="Camera angle"><span>Angle</span><button data-ang="q" aria-pressed="true">¾</button><button data-ang="front" aria-pressed="false">Front</button><button data-ang="side" aria-pressed="false">Side</button></div>
+</div>
+<main>
+ <div class="top">
+  <div id="stage"><div id="load">Loading the knights…</div><div id="clock"></div></div>
+  <div class="ref"><h2>Reference video</h2><video id="vid" src="clips/test4_reference.mp4" muted playsinline controls preload="auto"></video>
+   <p>The attack's timing and weight come from this video (front and side of the same take).</p></div>
+ </div>
+ <div class="cols">
+  <div class="card"><h2>A · generated knight</h2><p id="noteA"></p></div>
+  <div class="card"><h2>B · KayKit knight, same moves</h2><p id="noteB"></p></div>
+  <div class="card"><h2>Stock · KayKit's own clips</h2><p>Idle_A, Walking_A and Melee_2H_Attack_Chop from the KayKit animation pack (hand-keyed, CC0), on the same KayKit knight, with KayKit's two-handed sword.</p></div>
+ </div>
+</main>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.186.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.186.1/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {OrbitControls} from 'three/addons/controls/OrbitControls.js';
+import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import {makeSwordSocket} from './gear2.js';
+import {smoothSkinWeights, Rig, Pose, MIXAMO, KAYKIT, KAYKIT_FROM_MIXAMO, Retarget, twoBoneIK, smooth} from './rig5.js';
+import {sampleClip, buildMoves, buildWalk, Grip} from './moves5.js';
+import {knightCloth5, Capsules, Cloth, ClothSet} from './cloth5.js';
+const Q=()=>new THREE.Quaternion(),V=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z);
+const PARAMS=new URLSearchParams(location.search),TEST=PARAMS.has('test');
+const stage=document.getElementById('stage');
+const R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:TEST});R.setPixelRatio(Math.min(devicePixelRatio,2));R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.outputColorSpace=THREE.SRGBColorSpace;R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.05;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x1c2236);scene.fog=new THREE.Fog(0x1c2236,14,40);
+scene.add(new THREE.HemisphereLight(0xdfe6ff,0x3a3028,1.5));
+const sun=new THREE.DirectionalLight(0xfff0dd,2.6);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.0003;sun.shadow.normalBias=0.02;Object.assign(sun.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:0.5,far:30});scene.add(sun);scene.add(sun.target);
+const rim=new THREE.DirectionalLight(0x8fb0ff,1.2);rim.position.set(-4,3,-5);scene.add(rim);
+// floor with a grid so a sliding foot shows
+{const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#3a3a44';x.fillRect(0,0,256,256);x.fillStyle='#34343d';x.fillRect(0,0,128,128);x.fillRect(128,128,128,128);x.strokeStyle='#4a4a56';x.lineWidth=2;x.strokeRect(0,0,256,256);
+ const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(60,60);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;
+ const fl=new THREE.Mesh(new THREE.PlaneGeometry(60,60),new THREE.MeshStandardMaterial({map:t,roughness:0.95}));fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;scene.add(fl);}
+const L=new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);const tl=new THREE.TextureLoader();
+const tex=async s=>{const t=await tl.loadAsync(s);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+const [g4,sw,kk,kGen,kMove,kMelee,kSword,fitJ]=await Promise.all([L.loadAsync('knight4.glb'),L.loadAsync('sword2.glb'),L.loadAsync('kk/Knight.glb'),L.loadAsync('kk/Rig_Medium_General.glb'),L.loadAsync('kk/Rig_Medium_MovementBasic.glb'),L.loadAsync('kk/Rig_Medium_CombatMelee.glb'),L.loadAsync('kk/sword_2handed.gltf'),fetch('clips/test4_smooth_strong.json').then(r=>r.json())]);
+const T={skirt:await tex('tex2/skirt.jpg'),cape:await tex('tex2/cape.png'),ribbon:await tex('tex2/ribbon.jpg')};T.skirt.wrapS=THREE.RepeatWrapping;
+document.getElementById('load').remove();stage.prepend(R.domElement);
+const GAP=6;const LANE={A:-GAP,B:0,S:GAP};
+const shadowAll=o=>o.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false}});
+
+// ================= A: the generated knight =================
+const holderA=new THREE.Group();scene.add(holderA);const rootA=SkeletonUtils.clone(g4.scene);holderA.add(rootA);shadowAll(rootA);
+const rigA=new Rig(rootA,MIXAMO);
+// joint tearing: smooth the auto-rig's weights round shoulders, elbows, hips and knees (not hands, fingers, head)
+const SMOOTH=!PARAMS.has('rawskin');let skinNote=0;
+if(SMOOTH)rootA.traverse(o=>{if(o.isSkinnedMesh){o.geometry=o.geometry.clone();skinNote+=smoothSkinWeights(o,n=>/(Spine\d?|Shoulder|Arm|ForeArm|UpLeg|Leg|Hips)$/.test(n),6,0.5)}});
+const fit=sampleClip(rigA,fitJ.clip,120);
+const M=buildMoves(rigA,fit);
+const W=buildWalk(rigA,M,{walkT:3.4});
+const socket=makeSwordSocket(rootA);
+const swordA=sw.scene.clone();shadowAll(swordA);swordA.rotation.y=Math.PI/2;const pivotA=new THREE.Group();pivotA.matrixAutoUpdate=false;pivotA.add(swordA);scene.add(pivotA);
+const MA=new THREE.Matrix4();
+// left-hand finger curl (the socket curls the right hand)
+const curlL=(()=>{const g=n=>rigA.g('mixamorig'+n);rigA.reset();rootA.updateMatrixWorld(true);const H=g('LeftHand').getWorldPosition(V()),Mi=g('LeftHandMiddle1').getWorldPosition(V()),I=g('LeftHandIndex1').getWorldPosition(V()),P=g('LeftHandPinky1').getWorldPosition(V());
+ const across=I.clone().sub(P).normalize(),along=Mi.clone().sub(H).normalize();const fs=[];
+ for(const f of ['Index','Middle','Ring','Pinky','Thumb'])for(let k=1;k<=3;k++){const b=g(`LeftHand${f}${k}`);if(!b)continue;const ax=(f==='Thumb'?along:across).clone().applyQuaternion(b.getWorldQuaternion(Q()).invert()).normalize();fs.push({b,ax,a:f==='Thumb'?0.5:(k===1?1.25:1.35)})}
+ return w=>{for(const f of fs)f.b.quaternion.multiply(Q().setFromAxisAngle(f.ax,-w*f.a))}})();
+// the right hand's curl direction: the socket's sign was set on test 2's page; same rig family
+const palmL=rig=>{const g=n=>rig.g('mixamorig'+n);const H=g('LeftHand').getWorldPosition(V()),Mi=g('LeftHandMiddle1').getWorldPosition(V());return H.addScaledVector(Mi.sub(H).normalize(),0.07)};
+const gripA=new Grip(rigA,out=>socket.frame(out),{palmL,below:0.1});
+// capture the left hand's hold on the grip from the fit, at the frame where her left palm is nearest the grip
+{let best=1e9,bf=40;const tmp=new Pose(M.names);
+ for(let f=20;f<=56;f++){M.track.sample(f/24,tmp);tmp.write(rigA);rootA.updateMatrixWorld(true);socket.pose();rootA.updateMatrixWorld(true);socket.frame(MA);const Y=V().setFromMatrixColumn(MA,1).normalize(),O=V().setFromMatrixPosition(MA).addScaledVector(Y,-0.1);const d=palmL(rigA).distanceTo(O);if(d<best){best=d;bf=f}}
+ M.track.sample(bf/24,tmp);tmp.write(rigA);rootA.updateMatrixWorld(true);socket.pose();rootA.updateMatrixWorld(true);gripA.capture();gripA.captured={frame:bf,dist:+best.toFixed(3)};rigA.reset();rootA.updateMatrixWorld(true);}
+// blade capsule for the cloth (sword local y 0.12-0.8)
+// ---- blade aim: the blade swings in her vertical (front-back) plane, angles read off the reference video's side view ----
+// frame (24 fps) : angle from straight up toward forward, degrees (0 up, 90 forward, 180 down)
+const BLADE_KEYS=[[0,165],[10,150],[20,110],[28,88],[34,40],[40,-5],[50,-10],[53,-4],[56,45],[58,88],[60,122],[63,132],[84,134],[92,96],[98,94],[106,148],[112,163],[119,165]];
+const bladeAngle=f=>{const K=BLADE_KEYS;if(f<=K[0][0])return K[0][1];for(let i=0;i<K.length-1;i++){if(f<=K[i+1][0]){const [f0,a0]=K[i],[f1,a1]=K[i+1];const am=(K[i-1]||K[i])[1],ap=(K[i+2]||K[i+1])[1];const u=(f-f0)/(f1-f0);
+ const m0=(a1-am)/2,m1=(ap-a0)/2,u2=u*u,u3=u2*u;return (2*u3-3*u2+1)*a0+(u3-2*u2+u)*m0+(-2*u3+3*u2)*a1+(u3-u2)*m1}}return K.at(-1)[1]};
+const XAX=new THREE.Vector3(1,0,0);
+function aimBlade(theta,w,side=0){if(w<=0.001)return;socket.frame(MA);const Y=V().setFromMatrixColumn(MA,1).normalize();
+ const tgt=V(side,Math.cos(theta),Math.sin(theta)).normalize();const q=Q().setFromUnitVectors(Y,tgt);q.slerp(Q(),1-w);
+ const hand=rigA.g('mixamorigRightHand');rigA.setWorldQuat(hand,q.multiply(rigA.wq(hand)));rootA.updateMatrixWorld(true);}
+let idleTheta=165*Math.PI/180;
+const bladeA=(p,q)=>{socket.frame(MA);const y=V().setFromMatrixColumn(MA,1).normalize();p.setFromMatrixPosition(MA).addScaledVector(y,0.12);q.copy(p).addScaledVector(y,0.68)};
+rootA.updateMatrixWorld(true);
+const clothA=knightCloth5(rigA,T,bladeA);for(const m of clothA.meshes)scene.add(m);
+
+// ================= B: KayKit knight, same moves =================
+const KS=1.7/2.543;
+const holderB=new THREE.Group();scene.add(holderB);const rootB=SkeletonUtils.clone(kk.scene);rootB.scale.setScalar(KS);holderB.add(rootB);shadowAll(rootB);
+rootB.updateMatrixWorld(true);
+const rigB=new Rig(rootB,KAYKIT);
+rigA.reset();rootA.updateMatrixWorld(true);
+const RT=new Retarget(rigA,rigB,KAYKIT_FROM_MIXAMO);
+const swordB=kSword.scene.clone();shadowAll(swordB);rigB.g('handslotr').add(swordB);
+// KayKit's handslot frame: Y along the blade; strip the scale
+const frameB=(rig,out)=>{const hs=rig.g('handslotr');hs.updateMatrixWorld(true);const p=V(),q=Q(),s=V();hs.matrixWorld.decompose(p,q,s);return out.compose(p,q,new THREE.Vector3(1,1,1))};
+const swordStock=kSword.scene.clone();shadowAll(swordStock);
+
+// ================= Stock: KayKit clips on the KayKit knight =================
+const holderS=new THREE.Group();scene.add(holderS);const rootS=SkeletonUtils.clone(kk.scene);rootS.scale.setScalar(KS);holderS.add(rootS);shadowAll(rootS);
+rootS.getObjectByName('handslotr').add(swordStock);
+const mixS=new THREE.AnimationMixer(rootS);const clipS=n=>[...kGen.animations,...kMove.animations,...kMelee.animations].find(a=>a.name===n);
+const actS={idle:mixS.clipAction(clipS('Idle_A')),walk:mixS.clipAction(clipS('Walking_A')),attack:mixS.clipAction(clipS('Melee_2H_Attack_Chop'))};
+actS.attack.setLoop(THREE.LoopOnce);actS.attack.clampWhenFinished=true;
+// stock walk speed: measured from its planted foot (filled in below)
+let stockWalkV=0.6;
+
+// ================= sequences =================
+// each move is a list of segments: [kind, duration]. 'walk' moves the body forward; the next segments start where it stopped.
+const SEQ={idle:[['idle',6]],walk:[['idle',0.6],['walk',W.dur],['idle',1.2]],attack:[['idle',1.0],['attack',M.attackDur],['idle',1.6]],
+ all:[['idle',2.0],['walk',W.dur],['idle',0.8],['attack',M.attackDur],['idle',2.0]]};
+let seqName='all';
+function seqAt(t){const s=SEQ[seqName];let t0=0,z=0;for(let i=0;i<s.length;i++){const [k,d]=s[i];if(t<t0+d||i===s.length-1)return {k,t:t-t0,z,i,prev:s[i-1]?.[0]};t0+=d;if(k==='walk')z+=W.hipZ(1e9)}}
+const seqDur=()=>SEQ[seqName].reduce((a,s)=>a+s[1],0);
+
+// ---- drive A for time t ----
+const poseA=new Pose(M.names),poseB=new Pose(M.names);const idleT0=new Pose(M.names);
+let lastSeg=-1;
+function driveA(t){
+ const s=seqAt(t);let feet,gw=0;
+ if(s.k==='idle'){feet=M.idle(t,poseA);}
+ else if(s.k==='walk'){feet=W.pose(s.t,poseA);}
+ else{feet=M.attack(s.t,poseA);gw=M.gripW(s.t);
+  // blend the idle's breathing in and out at the ends so there is no pop
+  const e=Math.min(smooth(s.t/0.25),smooth((M.attackDur-s.t)/0.3));if(e<1){M.idle(t,poseB);poseA.copy(poseB.lerp(poseA,e))}}
+ // the attack keeps breathing underneath (no dead holds): small additive sway on spine and head
+ if(s.k==='attack'){const br=Math.sin(t*2*Math.PI/2.4),sl=Math.sin(t*2*Math.PI/4.1+1);const ad=(n,x,y,z)=>{const q=poseA.get(n);q.multiply(Q().setFromEuler(new THREE.Euler(x,y,z)))};
+  ad('mixamorigSpine1',0.012*br,0.008*sl,0);ad('mixamorigSpine2',0.014*br,0,0.006*sl);ad('mixamorigHead',-0.015*br,0.02*sl,0);poseA.hp.y-=0.004*br;}
+ poseA.hp.z+=s.z;
+ poseA.write(rigA);rootA.updateMatrixWorld(true);
+ // arm swing in the walk, about the body's side-to-side axis
+ if(s.k==='walk'&&feet.walk){const ld=feet.L.p.z-feet.R.p.z,a=feet.walk;const sw=(b,ang)=>{const q=Q().setFromAxisAngle(new THREE.Vector3(1,0,0),ang);rigA.setWorldQuat(b,q.multiply(rigA.wq(b)))};
+  sw(rigA.g('mixamorigLeftArm'),-0.55*ld*a);sw(rigA.g('mixamorigLeftForeArm'),-0.25*Math.max(0,-ld)*a-0.12*a);sw(rigA.g('mixamorigRightArm'),0.22*ld*a);}
+ socket.pose();curlL(Math.max(gw,0.35));rootA.updateMatrixWorld(true);
+ // arms in a little from the fit's splayed A-stance while the hands are apart
+ {const k=(1-gw)*(s.k==='walk'?0.6:1);const ad=(b,ang)=>{const q=Q().setFromAxisAngle(V(0,0,1),ang);rigA.setWorldQuat(b,q.multiply(rigA.wq(b)))};
+  if(k>0){ad(rigA.g('mixamorigLeftArm'),-0.13*k);ad(rigA.g('mixamorigRightArm'),0.09*k);rootA.updateMatrixWorld(true)}}
+ // blade: in the attack, follow the video's blade angle; otherwise hang forward-down, swaying a little behind the arm in the walk
+ if(s.k==='attack'){const f=s.t*24;const mid=smooth((s.t-0.3)/0.4)*(1-smooth((s.t-4.3)/0.4));aimBlade(bladeAngle(f)*Math.PI/180,1,-0.12*(1-mid))}
+ else{const sway=s.k==='walk'&&feet.walk?0.10*feet.walk*Math.sin((s.t-0.35)/0.56*Math.PI-0.9):0;aimBlade(idleTheta+sway,1,-0.12)}
+ // feet
+ const fw=V(0,0,1);
+ for(const [side,leg] of [['L',MIXAMO.legL],['R',MIXAMO.legR]]){const f=feet[side];const tp=f.p.clone();tp.z+=s.z;tp.applyMatrix4(holderA.matrixWorld);
+  const hip=rigA.wp(rigA.g(leg[0]));const pole=hip.clone().lerp(tp,0.5).add(fw.clone().multiplyScalar(0.6)).add(V(side==='L'?0.08:-0.08,0,0));
+  twoBoneIK(rigA,rigA.g(leg[0]),rigA.g(leg[1]),rigA.g(leg[2]),tp,pole,1,f.q);}
+ // left hand on the grip
+ if(gw>0){const el=rigA.wp(rigA.g('mixamorigLeftForeArm'));const sh=rigA.wp(rigA.g('mixamorigLeftArm'));const pole=sh.clone().add(V(0.55,-0.15,0.35));gripA.apply(gw,pole);}
+ rootA.updateMatrixWorld(true);
+ pivotA.matrix.copy(socket.frame(MA));pivotA.matrixWorldNeedsUpdate=true;
+ return {s,feet,gw};
+}
+// ---- drive B from A's final pose ----
+const tmpM=new THREE.Matrix4(),tmpM2=new THREE.Matrix4();
+function driveB(st){
+ const {s,feet,gw}=st;
+ RT.apply();rootB.updateMatrixWorld(true);
+ const ratio=RT.legRatio;
+ // feet: A's foot targets mapped into B's proportions
+ for(const [side,la,lb] of [['L',MIXAMO.legL,KAYKIT.legL],['R',MIXAMO.legR,KAYKIT.legR]]){
+  const f=feet[side];const pa=f.p.clone();pa.z+=s.z; // A holder-local
+  const ha=rigA.restWorldPos.get(la[0]),hb=rigB.restWorldPos.get(lb[0]);
+  const aa=rigA.restWorldPos.get(la[2]).y,ab=rigB.restWorldPos.get(lb[2]).y;
+  const tb=V(hb.x+(pa.x-ha.x)*ratio*1.0,ab+(pa.y-aa)*ratio,hb.z+(pa.z-ha.z)*ratio).applyMatrix4(holderB.matrixWorld);
+  const qb=f.q.clone().multiply(rigA.restWorld.get(la[2]).clone().invert()).multiply(RT.cal.get(lb[2]));
+  const knee=rigB.wp(rigB.g(lb[0])).lerp(tb,0.5).add(V(side==='L'?0.05:-0.05,0,0.4));
+  twoBoneIK(rigB,rigB.g(lb[0]),rigB.g(lb[1]),rigB.g(lb[2]),tb,knee,1,qb);
+ }
+ // sword: turn B's wrist so its blade points the way A's blade points
+ socket.frame(MA);frameB(rigB,tmpM);
+ const qa=Q().setFromRotationMatrix(MA),qbf=Q().setFromRotationMatrix(tmpM);
+ const wr=rigB.g('wristr');const d=qa.clone().multiply(qbf.invert());rigB.setWorldQuat(wr,d.multiply(rigB.wq(wr)));
+ // left hand: A's left-hand rotation mapped over, palm on B's grip
+ if(gw>0){rootB.updateMatrixWorld(true);frameB(rigB,tmpM);const Y=V().setFromMatrixColumn(tmpM,1).normalize(),O=V().setFromMatrixPosition(tmpM);
+  const gp=O.addScaledVector(Y,-0.13*KS*1.0);
+  const hl=rigB.g('wristl');const qw=rigA.wq(rigA.g('mixamorigLeftHand')).multiply(rigA.restWorld.get('mixamorigLeftHand').clone().invert()).multiply(RT.cal.get('wristl'));
+  const cur=rigB.wq(hl);const qT=cur.clone().slerp(qw,gw);
+  const slot=rigB.wp(rigB.g('handslotl')),hp=rigB.wp(hl);const off=slot.sub(hp).applyQuaternion(cur.clone().invert()).applyQuaternion(qT);
+  const tgt=hp.clone().lerp(gp.sub(off),gw);const el=rigB.wp(rigB.g('lowerarml'));const pole=el.add(V(0.3,-0.3,0));
+  twoBoneIK(rigB,rigB.g('upperarml'),rigB.g('lowerarml'),hl,tgt,pole,1,qT);}
+ rootB.updateMatrixWorld(true);
+}
+// ---- drive stock ----
+let stockState={k:null};
+function driveS(t,dt){
+ const s=seqAt(t);
+ if(stockState.k!==s.k||stockState.i!==s.i){const a=actS[s.k];const prev=stockState.k?actS[stockState.k]:null;a.reset().play();if(prev&&prev!==a)a.crossFadeFrom(prev,0.25,false);stockState={k:s.k,i:s.i}}
+ mixS.update(dt);
+ // the stock walk is in place: carry the body at its own pace through the walk segment
+ let z=0;const segs=SEQ[seqName];let t0=0;for(const [k,d] of segs){if(t<t0)break;if(k==='walk')z+=Math.min(t-t0,d)*stockWalkV*(Math.min(1,(t-t0)/0.3));t0+=d}
+ rootS.position.z=z;
+}
+// ---- cloth helpers ----
+function settleCloth(){clothA.reset();for(let k=0;k<240;k++)clothA.advance(1/240)}
+
+// place lanes
+holderA.position.x=LANE.A;holderB.position.x=LANE.B;holderS.position.x=LANE.S;scene.updateMatrixWorld(true);
+// cloth was built with A at the origin: move it with her
+clothA.reset(new THREE.Matrix4().makeTranslation(LANE.A,0,0));
+
+let simT=0;
+function tick(dt){
+ const st=driveA(simT);driveB(st);driveS(simT,dt);
+ clothA.advance(dt);clothA.draw();
+ simT+=dt;
+}
+function restart(){simT=0;stockState={k:null};mixS.stopAllAction();rigA.reset();
+ driveB(driveA(0));clothA.reset(new THREE.Matrix4().makeTranslation(LANE.A,0,0));for(let k=0;k<360;k++){clothA.advance(1/240)}clothA.draw();simT=0;}
+
+// ================= cameras: one per lane, following the body =================
+const cam=new THREE.PerspectiveCamera(30,1,0.05,120);const ctl=new OrbitControls(cam,R.domElement);ctl.enableDamping=true;ctl.enablePan=false;ctl.minDistance=0.8;ctl.maxDistance=20;
+const ANG={q:[-0.62,0.0],front:[0,0],side:[Math.PI/2,0]},DIST={far:[8.5,0.85,0.95],close:[3.1,1.1,1.1]};
+let ang='q',dist='far';
+function setCam(){const [yaw]=ANG[ang],[r,ty,cy]=DIST[dist];const el=dist==='far'?0.16:0.05;cam.position.set(Math.sin(yaw)*r*Math.cos(el),ty+r*Math.sin(el),Math.cos(yaw)*r*Math.cos(el));ctl.target.set(0,ty,0);ctl.update();
+ document.querySelectorAll('[data-ang]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.ang===ang));document.querySelectorAll('[data-dist]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.dist===dist));}
+setCam();
+const vc=new THREE.PerspectiveCamera(30,1,0.05,120);
+const follow={A:V(),B:V(),S:V()};
+const lanes=[{id:'A',name:'A · generated knight',h:holderA,objs:()=>[holderA,pivotA,...clothA.meshes],focus:()=>rigA.wp(rigA.g('mixamorigHips'))},{id:'B',name:'B · KayKit knight, same moves',h:holderB,objs:()=>[holderB],focus:()=>rigB.wp(rigB.g('hips'))},{id:'S',name:'Stock · KayKit clips',h:holderS,objs:()=>[holderS],focus:()=>rootS.getObjectByName('hips').getWorldPosition(V())}];
+function resize(){R.setSize(stage.clientWidth,stage.clientHeight,false)}new ResizeObserver(resize).observe(stage);resize();
+function render(snap){
+ const w=stage.clientWidth,h=stage.clientHeight,narrow=w<h;R.setScissorTest(true);
+ const n=lanes.length,vw=narrow?w:w/n,vh=narrow?h/n:h;
+ lanes.forEach((ln,i)=>{
+  lanes.forEach(o=>o.objs().forEach(m=>m.visible=o===ln));
+  const x=narrow?0:i*vw,y=narrow?h-(i+1)*vh:0;R.setViewport(x,y,vw,vh);R.setScissor(x,y,vw,vh);
+  const f=ln.focus();const tgt=follow[ln.id];const goal=V(f.x,0,f.z);if(snap||tgt.lengthSq()===0)tgt.copy(goal);else tgt.lerp(goal,0.12);
+  const off=cam.position.clone().sub(ctl.target);vc.position.copy(ctl.target).add(off).add(tgt);if(dist==='close'&&ln.id!=='A'){vc.position.addScaledVector(off,0.5);vc.position.y-=0.3;}vc.quaternion.copy(cam.quaternion);
+  vc.aspect=vw/vh;vc.fov=narrow?34:30;vc.updateProjectionMatrix();
+  sun.position.copy(tgt).add(V(3,6,5));sun.target.position.copy(tgt);sun.target.updateMatrixWorld();
+  R.render(scene,vc);
+  let lb=document.getElementById('lb-'+ln.id);if(!lb){lb=document.createElement('div');lb.className='lbl';lb.id='lb-'+ln.id;lb.textContent=ln.name;stage.appendChild(lb)}
+  lb.style.left=((x+vw/2)/w*100)+'%';lb.style.top=((h-y-vh)+8)+'px';
+ });
+ const s=seqAt(simT);document.getElementById('clock').textContent=`${simT.toFixed(2)} s · ${s.k} ${s.t.toFixed(2)} s`+(s.k==='attack'&&Math.abs(s.t-M.hitT)<0.06?' · HIT':'');
+}
+// ================= UI =================
+let speed=1,paused=false;
+const press=(sel,attr,val)=>document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',b.dataset[attr]===String(val)));
+document.querySelectorAll('[data-mv]').forEach(b=>b.onclick=()=>{seqName=b.dataset.mv;press('[data-mv]','mv',seqName);restart();const v=document.getElementById('vid');if(seqName==='attack'||seqName==='all'){v.currentTime=0;v.playbackRate=speed;}});
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{speed=+b.dataset.sp;press('[data-sp]','sp',speed);document.getElementById('vid').playbackRate=Math.max(0.0625,speed)});
+document.querySelectorAll('[data-ang]').forEach(b=>b.onclick=()=>{ang=b.dataset.ang;setCam()});
+document.querySelectorAll('[data-dist]').forEach(b=>b.onclick=()=>{dist=b.dataset.dist;setCam()});
+document.getElementById('pause').onclick=e=>{paused=!paused;e.target.setAttribute('aria-pressed',paused)};
+document.getElementById('step').onclick=()=>{paused=true;document.getElementById('pause').setAttribute('aria-pressed',true);tick(1/24)};
+document.getElementById('noteA').textContent=`The Tripo Studio knight (Meshy rig). Attack: the test 4 video fit rebuilt from ${M.keyF.length} cleaned key poses (dense through the downswing), feet locked to the floor, left hand held on the grip (${M.gripW(2)>0?'from 0.5 s to 4.5 s':''}). Idle: the attack's first pose, breathing. Walk: built from footsteps with heel-to-toe roll; starts and stops in the idle stance. Skirt, ribbons and cape: cloth simulated 240 times a second with air drag and body contact.`;
+document.getElementById('noteB').textContent='The KayKit knight (hand-modelled, CC0) given A\'s exact moves: each body part copies A\'s turns, feet re-planted for her shorter legs, blade turned to point where A\'s points, left hand put back on the grip.';
+restart();
+const clock=new THREE.Clock();
+if(!TEST){R.setAnimationLoop(()=>{const dt=Math.min(clock.getDelta(),0.05);if(!paused){let left=dt*speed;while(left>1e-6){const h=Math.min(left,1/60);tick(h);left-=h}}if(simT>seqDur()+0.5)restart();ctl.update();render()});}
+// ================= test hooks =================
+// __lab5.seek(seq, t): replay seq from 0 to t at 120 Hz. view(ang, dist). frame(): PNG of the stage.
+window.__lab5={M,W,rigA,rigB,clothA,gripA,RT,THREE,skinNote,
+ seek(seq,t,hz=120){seqName=seq;press('[data-mv]','mv',seq);restart();const n=Math.round(t*hz);for(let k=0;k<n;k++)tick(1/hz);ctl.update();render(true);return simT},
+ adv(dt,hz=120){const n=Math.round(dt*hz);for(let k=0;k<n;k++)tick(1/hz);render(true);return simT},
+ view(a,d){ang=a;dist=d;setCam();render(true)},frame(type='image/jpeg'){render(true);return R.domElement.toDataURL(type,0.85)},
+ seqDur,
+ probe(){// positions of interest (world) for numeric checks
+  const p=b=>b.getWorldPosition(V()).toArray().map(v=>+v.toFixed(4));socket.frame(MA);const y=V().setFromMatrixColumn(MA,1).normalize();const tip=V().setFromMatrixPosition(MA).addScaledVector(y,0.8);
+  return {t:+simT.toFixed(4),handR:p(rigA.g('mixamorigRightHand')),handL:p(rigA.g('mixamorigLeftHand')),head:p(rigA.g('mixamorigHead')),footL:p(rigA.g('mixamorigLeftFoot')),footR:p(rigA.g('mixamorigRightFoot')),toeL:p(rigA.g('mixamorigLeftToeBase')),toeR:p(rigA.g('mixamorigRightToeBase')),tip:tip.toArray().map(v=>+v.toFixed(4)),
+   bFootL:p(rigB.g('footl')),bFootR:p(rigB.g('footr')),bHandR:p(rigB.g('wristr')),bHead:p(rigB.g('head'))}}};
+window.__ready=true;
+</script>
+</body>
+</html>

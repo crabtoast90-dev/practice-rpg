@@ -245,3 +245,39 @@ Same Stage 2 fit of the Tripo Studio knight, same model, cape and texture; no ne
 - Answer to this run's question: none of the 3.1 came back from this smoothing. The measured drop in wrist and head turning did not show on screen.
 - What still reads wrong: the hand still flutters (the arm's position shake was only lightly smoothed and is still about 20 mm per frame), heavy clipping, and the blade sits wrong in her hand (the page places the sword from the knuckles, and the left hand leaves the grip).
 - Lesson: numbers that track joint turning were not a good stand-in for what the eye sees; check twitch on the page in slow motion before asking for a score.
+
+# Test 5: idle, walk and one attack on two bodies, cleaned by hand and physics (2026-12-22)
+Page: `page/knight5.html` (three lanes side by side: **A** the test 4 knight, **B** the KayKit Knight, **Stock** KayKit's own clips on the same KayKit Knight; moves All / Idle / Walk / Attack; speed 1×, ½×, ¼×, ⅒×, pause and step; Battlefield and Close-up cameras; ¾, Front and Side angles; the reference video beside them). No spend, no new video, no new fit. Code: `page/rig5.js` (rig, IK, retarget, skin smoothing), `page/moves5.js` (attack, idle, walk), `page/cloth5.js` (cloth). Tools: `test5/tools/` (headless frame strips from front and side, contact sheets, a 60 Hz jitter and foot-slide probe).
+
+## What was done
+- **Attack, rebuilt from the test 4 fit as 25 key poses** instead of 119 noisy frames: each key is an average of the frames around it (tight through the downswing so the strike stays sharp, wide elsewhere), joined by smooth curves. One frame where the fit flipped the blade sideways is skipped. The last key is the first, so the attack ends in idle.
+- **Blade angle authored by hand** from the reference video's side view (up, back over the head, down through the strike, held, then raised and lowered back to rest), so the cut stays in one vertical plane.
+- **Legs replaced**: the fit's legs float 50-70 cm through the strike. Both feet are now planted by IK on authored footholds; the right foot steps into a lunge 40 cm forward and back.
+- **Left hand placed on the grip** by IK while both hands are on the sword, with its wrist angle taken from the fit frame where it was closest.
+- **Idle** made from the attack's start pose plus breathing, sway and slow drift, feet locked, arms brought in from the splayed A-stance. The attack keeps breathing underneath so overhead holds are never dead.
+- **Walk** generated from footsteps: heel strike, toe roll from the rig's real toe and heel, hip bob, sway and twist, counter-twist in the spine, arm swing, ease in and out of idle.
+- **Joint tearing**: skin weights smoothed at the shoulders, upper arms, hips and thighs (about 32,000 vertices); `?rawskin` shows the original.
+- **Cloth replaced**: skirt, two ribbons and cape now run as real cloth simulation (fixed 240 steps a second, air drag, bending stiffness, collision with body, legs, arms, head and blade capsules, friction, floor). The cape slides over the skirt. After the critique it was pinned to the upper chest only, which removed a stiff box fold at the shoulders when the arm rose.
+- **Body B** gets the same moves by retargeting from A, then its own foot IK, wrist match and left-hand IK.
+
+## Results (60 Hz probe, attack)
+| | test 5 first pass | test 5 final |
+|---|---|---|
+| Sword tip peak acceleration | 1,940 m/s² (one-frame flip) | 182 m/s² |
+| Left hand peak | 424 | 84 |
+| Right hand: direction flips a second | - | 0.5 |
+| Planted left / right toe slide (attack) | - | 0.3 / 2.1 cm |
+| Walk planted toe slide | - | 1.9 / 1.0 cm (B: 2.8 / 3.0 cm) |
+
+## Critique (fresh subagent as a picky game animator, then one more full pass)
+First scores out of 5: A attack 2, A walk 2, A idle 1.5, B attack 1.5, B walk 1.5, stock attack 3, stock walk 3. Worst: a one-frame sideways pop at the strike, cut on the wrong plane. Fixed after: blade plane, left elbow, cloth missing on frame 0, splayed idle arms, sword wag in the walk, ribbon weight, skirt spikes, cape fold, dead overhead hold, B's close-up framing.
+
+## Still weak
+- The arm crosses the face at the top of the wind-up (it does in the video too, but it reads badly on this body).
+- The recovery raises the sword to level again before lowering it (the video does this; it reads muddy).
+- The cape is now calm rather than flying out like the video's.
+- B: the chibi head hides the overhead and the helmet clips the arm; short legs make the walk look like small steps.
+- A's texture problems are in the model, not the motion.
+
+## Motion or model?
+A: the **motion** source is the limit for the upper body (a fitted video still has the video's odd choices), and the **model's** texture and A-pose skinning limit the close-up. B: the **model** is the limit; its proportions can't show a big overhead chop however it is animated.
