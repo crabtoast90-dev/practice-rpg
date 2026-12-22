@@ -281,3 +281,6 @@ First scores out of 5: A attack 2, A walk 2, A idle 1.5, B attack 1.5, B walk 1.
 
 ## Motion or model?
 A: the **motion** source is the limit for the upper body (a fitted video still has the video's odd choices), and the **model's** texture and A-pose skinning limit the close-up. B: the **model** is the limit; its proportions can't show a big overhead chop however it is animated.
+
+## Verdict (user look score 1-5)
+**3.2.** "This is still far off, some of the uncanny movement has been reduced, but it's still like a 3.2." Summary for the design room (scores across all tests, motion vs model, options): https://claude.ai/artifact/NqeqfJccpNKanQfKMV2ujQ
